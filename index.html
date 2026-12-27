@@ -208,6 +208,31 @@
     .tab { display: none !important; }
     .tab.print-target { display: block !important; }
   }
+
+  .units-toolbar { display:flex; flex-direction:column; gap:10px; margin-bottom:14px; }
+  .search-box { width:100%; padding:12px 14px; border:none; border-radius:18px; background:#F6F9FE; box-shadow:var(--shadow-in); font-size:14px; color:var(--ink); }
+  .filter-tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; background:#E5ECF6; padding:5px; border-radius:18px; box-shadow:var(--shadow-in); }
+  .f-btn { border:none; background:transparent; padding:8px; border-radius:14px; font-weight:800; font-size:13px; color:var(--muted); cursor:pointer; }
+  .f-btn.active { background:#fff; color:#1E54C7; box-shadow:0 4px 10px rgba(37,90,214,0.14); }
+  .floor-tag { display:inline-block; background:#DCE8FA; color:#1E54C7; font-weight:800; font-size:12px; padding:4px 12px; border-radius:12px; margin:10px 0 6px; }
+  .unit-card {
+    background:var(--card); border-radius:20px; padding:12px 14px; margin-bottom:8px;
+    box-shadow:var(--shadow-out); display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer;
+  }
+  .unit-card:active { box-shadow:var(--shadow-in); }
+  .unit-card-left { display:flex; align-items:center; gap:10px; min-width:0; }
+  .unit-card-title { font-weight:800; font-size:14px; color:var(--ink); }
+  .unit-card-sub { font-size:12px; color:var(--muted); margin-top:2px; }
+  .unit-card-right { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+  .detail-header {
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    background:var(--card); padding:12px 14px; border-radius:20px; box-shadow:var(--shadow-out); margin-bottom:14px;
+  }
+  .detail-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; }
+  .owner-box {
+    margin-top:12px; padding:14px; border-radius:18px; background:#EFF6FF; border:1px solid #BFDBFE;
+  }
+
 </style>
 </head>
 <body>
@@ -388,11 +413,30 @@
   <!-- Units & Monthly Fee Editor -->
   <section id="units" class="tab">
     <div class="card">
-      <h2>👥 تعديل الشهرية وبيانات الشقق (28 شقة)
-        <span style="font-size:12px;color:var(--muted);font-weight:400;">(اكتب 0 لجعل الشقة معفاة من الدفع — وتختفي تلقائياً من المتأخرات)</span>
-      </h2>
-      <div class="table-wrap"><table id="unitsTable"></table></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <h2 style="margin:0;">🏢 الشقق وبيانات السكان (28 شقة)</h2>
+        <button class="btn btn-outline" onclick="goTab('dashboard')">→ الرئيسية</button>
+      </div>
+      <div class="units-toolbar">
+        <input id="unitSearchInput" class="search-box" type="text" placeholder="🔍 بحث عن شقة أو مالك أو مستأجر..." oninput="renderUnitsCards()" />
+        <div class="filter-tabs">
+          <button id="fAll" class="f-btn active" onclick="setUnitFilter('all')">الكل (28)</button>
+          <button id="fPaid" class="f-btn" onclick="setUnitFilter('paid')">ملتزم</button>
+          <button id="fArrears" class="f-btn" onclick="setUnitFilter('arrears')">متأخر</button>
+        </div>
+      </div>
+      <div id="unitsCardsContainer"></div>
     </div>
+  </section>
+
+  <!-- Full-screen Unit Detail View -->
+  <section id="unit_detail" class="tab">
+    <div class="detail-header">
+      <button class="btn btn-primary" onclick="openUnitsList()">→ رجوع للشقق</button>
+      <div style="font-weight:900;font-size:16px;" id="unitDetailTitle">بيانات الشقة</div>
+      <button class="btn btn-success" id="unitDetailWaBtn" onclick="">💬 واتساب</button>
+    </div>
+    <div id="unitDetailBody"></div>
   </section>
 
   <section id="contacts" class="tab">
@@ -982,6 +1026,26 @@ function buildResidentMessage(apt) {
   return `السلام عليكم أ/ ${u.name} (شقة ${u.apt} - ${state.buildingName})\nالشهرية: ${fmt(u.fee)}\nإجمالي المسدد 2026: ${paidTxt}\nالمتأخرات حتى الشهر الحالي: ${arrearsTxt}`;
 }
 
+
+function getTodayKey() {
+  return new Date().toISOString().slice(0, 10);
+}
+function ensureLastReminded() {
+  if (!state.lastReminded || typeof state.lastReminded !== 'object') state.lastReminded = {};
+}
+function markReminded(apt) {
+  ensureLastReminded();
+  state.lastReminded[String(apt)] = getTodayKey();
+  saveState();
+}
+function getRemindedLabel(apt) {
+  ensureLastReminded();
+  const d = state.lastReminded[String(apt)];
+  if (!d) return '<span class="badge b-bad">لم يُذكّر</span>';
+  if (d === getTodayKey()) return '<span class="badge b-warn">أُرسل اليوم</span>';
+  return '<span class="badge b-warn">آخر إرسال: ' + d + '</span>';
+}
+
 function sendWhatsAppToUnit(apt) {
   const u = getUnit(apt);
   const phone = normalizeEgyptPhone(u.phone);
@@ -990,7 +1054,9 @@ function sendWhatsAppToUnit(apt) {
     return;
   }
   const msg = encodeURIComponent(buildResidentMessage(apt));
+  markReminded(apt);
   window.open('https://wa.me/' + phone + '?text=' + msg, '_blank');
+  renderAll();
 }
 
 function ensureWaGroup() {
@@ -1130,7 +1196,9 @@ function updateOverdueBanner() {
   const dueDay = getDueDay();
   if (isPastGracePeriod() && overdueAll.length > 0) {
     const withPhone = overdueAll.filter(r => normalizeEgyptPhone(r.phone)).length;
-    textEl.textContent = `⏰ عدّى يوم السماح (${dueDay}) — يوجد ${overdueAll.length} شقة عليها متأخرات (${withPhone} لديها رقم واتساب).`;
+    ensureLastReminded();
+    const remindedToday = overdueAll.filter(r => state.lastReminded[String(r.apt)] === getTodayKey()).length;
+    textEl.textContent = `⏰ عدّى يوم السماح (${dueDay}) — متأخرات: ${overdueAll.length} شقة | أُرسل اليوم: ${remindedToday} (${withPhone} برقم واتساب).`;
     banner.style.display = 'flex';
   } else {
     banner.style.display = 'none';
@@ -1138,21 +1206,218 @@ function updateOverdueBanner() {
 }
 
 function sendNextOverdueReminder() {
+  ensureLastReminded();
   const list = getOverdueListWithPhone();
   if (!list.length) {
     showToast('لا توجد شقق متأخرة لديها أرقام هواتف مسجلة');
     return;
   }
-  const idx = Number(window._overdueQueueIdx || 0) % list.length;
-  const r = list[idx];
+  const today = getTodayKey();
+  const pending = list.filter(r => state.lastReminded[String(r.apt)] !== today);
+  const pool = pending.length ? pending : list;
+  const idx = Number(window._overdueQueueIdx || 0) % pool.length;
+  const r = pool[idx];
   window._overdueQueueIdx = idx + 1;
+  markReminded(r.apt);
   const phone = normalizeEgyptPhone(r.phone);
   const msg = `تذكير لطيف — ${state.buildingName}\nالسلام عليكم أ/ ${r.name} (شقة ${r.apt})،\nمر يوم السماح الشهري (يوم ${getDueDay()}) ويوجد مبلغ متأخر حتى الشهر الحالي بقيمة: ${fmt(r.arrears)}.\nبرجاء التكرم بالسداد في أقرب وقت، وشكراً لتعاونكم.`;
-  showToast(`فتح واتساب شقة ${r.apt} (${idx + 1}/${list.length})`);
+  showToast(`فتح واتساب شقة ${r.apt} (متبقٍ اليوم: ${pending.length})`);
   window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(msg), '_blank');
+  renderAll();
+}
+
+
+let unitFilterMode = 'all';
+let activeDetailApt = null;
+
+function setUnitFilter(mode) {
+  unitFilterMode = mode;
+  document.getElementById('fAll')?.classList.toggle('active', mode === 'all');
+  document.getElementById('fPaid')?.classList.toggle('active', mode === 'paid');
+  document.getElementById('fArrears')?.classList.toggle('active', mode === 'arrears');
+  renderUnitsCards();
+}
+
+function openUnitsList() {
+  showTab('units');
+  renderUnitsCards();
+}
+
+function openUnitDetail(apt) {
+  activeDetailApt = String(apt);
+  showTab('unit_detail');
+  renderUnitDetail();
+}
+
+function updateUnitRole(apt, val) {
+  const u = state.units.find(x => String(x.apt) === String(apt));
+  if (!u) return;
+  u.role = val;
+  if (val === 'مستأجر') {
+    if (typeof u.ownerName !== 'string') u.ownerName = '';
+    if (typeof u.ownerPhone !== 'string') u.ownerPhone = '';
+  }
+  saveState();
+  renderUnitDetail();
+  renderUnitsCards();
+  showToast('تم تحديث الصفة إلى ' + val + ' ✅');
+}
+
+function updateUnitField(apt, field, val) {
+  const u = state.units.find(x => String(x.apt) === String(apt));
+  if (!u) return;
+  u[field] = (val || '').trim();
+  saveState();
+  renderUnitsCards();
+  showToast('تم حفظ البيانات ✅');
+}
+
+function sendWhatsAppToOwner(apt) {
+  const u = getUnit(apt);
+  const phone = normalizeEgyptPhone(u.ownerPhone || '');
+  if (!phone) {
+    showToast('لا يوجد رقم واتساب مسجل للمالك');
+    return;
+  }
+  const msg = encodeURIComponent(`السلام عليكم أ/ ${u.ownerName || 'المالك'} (مالك شقة ${u.apt} - ${state.buildingName})، نود التواصل بخصوص الشقة.`);
+  window.open('https://wa.me/' + phone + '?text=' + msg, '_blank');
+}
+
+function renderUnitDetail() {
+  const body = document.getElementById('unitDetailBody');
+  const titleEl = document.getElementById('unitDetailTitle');
+  const waBtn = document.getElementById('unitDetailWaBtn');
+  if (!body || !activeDetailApt) return;
+  const u = getUnit(activeDetailApt);
+  const s = getSummary();
+  const r = s.rows.find(x => String(x.apt) === String(activeDetailApt)) || { totalPaid: 0, arrears: 0, rollover2027: 0, status: '-' };
+  const sm = u.startMonthIdx || 0;
+  const monthOpts = MONTHS.map((m, idx) => `<option value="${idx}" ${sm === idx ? 'selected' : ''}>${m} 2026</option>`).join('');
+  const isTenant = u.role === 'مستأجر';
+
+  titleEl.textContent = `شقة ${u.apt} — الدور ${u.floor}`;
+  waBtn.onclick = () => sendWhatsAppToUnit(u.apt);
+
+  const ownerSection = isTenant ? `
+    <div class="owner-box">
+      <div style="font-weight:900;font-size:15px;color:#1E3A8A;margin-bottom:10px;">🏠 بيانات المالك (لأن الساكن مستأجر)</div>
+      <div class="detail-grid">
+        <label class="fld">اسم المالك
+          <input type="text" value="${u.ownerName || ''}" placeholder="اكتب اسم المالك" onchange="updateUnitField('${u.apt}','ownerName',this.value)" />
+        </label>
+        <label class="fld">رقم واتساب المالك
+          <input type="text" value="${u.ownerPhone || ''}" placeholder="01xxxxxxxxx" onchange="updateUnitField('${u.apt}','ownerPhone',this.value)" />
+        </label>
+        <div style="display:flex;align-items:flex-end;">
+          <button type="button" class="btn btn-success" style="width:100%;" onclick="sendWhatsAppToOwner('${u.apt}')">💬 واتساب المالك</button>
+        </div>
+      </div>
+    </div>
+  ` : '';
+
+  body.innerHTML = `
+    <div class="kpi-grid" style="margin-bottom:12px;">
+      <div class="kpi success"><div class="kpi-meta"><div class="label">إجمالي المدفوع</div><div class="val">${fmt(r.totalPaid)}</div></div></div>
+      <div class="kpi danger"><div class="kpi-meta"><div class="label">المتأخرات</div><div class="val">${fmt(r.arrears)}</div></div></div>
+      <div class="kpi warn"><div class="kpi-meta"><div class="label">مرحل 2027</div><div class="val">${fmt(r.rollover2027)}</div></div></div>
+      <div class="kpi amber"><div class="kpi-meta"><div class="label">الحالة</div><div class="val" style="font-size:15px;">${r.status}</div></div></div>
+    </div>
+    <div class="card">
+      <h2>✏️ تعديل جميع بيانات الشقة</h2>
+      <div class="detail-grid">
+        <label class="fld">اسم الساكن / الشاغل
+          <input type="text" value="${u.name || ''}" onchange="updateUnitName('${u.apt}', this.value)" />
+        </label>
+        <label class="fld">الصفة (مالك / مستأجر)
+          <select onchange="updateUnitRole('${u.apt}', this.value)">
+            <option value="مالك" ${!isTenant ? 'selected' : ''}>مالك</option>
+            <option value="مستأجر" ${isTenant ? 'selected' : ''}>مستأجر</option>
+          </select>
+        </label>
+        <label class="fld">رقم الهاتف / واتساب
+          <input type="text" value="${u.phone || ''}" onchange="updateUnitPhone('${u.apt}', this.value)" />
+        </label>
+        <label class="fld">الشهرية (ج.م)
+          <input type="number" min="0" step="10" value="${u.fee}" onchange="updateUnitFee('${u.apt}', this.value)" />
+        </label>
+        <label class="fld">بداية الحساب
+          <select onchange="updateUnitStartMonth('${u.apt}', this.value)">${monthOpts}</select>
+        </label>
+        <label class="fld">حالة الشقة
+          <select onchange="updateUnitStatus('${u.apt}', this.value)">
+            <option value="مسكونة" ${u.status === 'مسكونة' ? 'selected' : ''}>مسكونة</option>
+            <option value="مغلقة" ${u.status === 'مغلقة' ? 'selected' : ''}>مغلقة</option>
+            <option value="معفاة" ${u.fee === 0 ? 'selected' : ''}>معفاة</option>
+          </select>
+        </label>
+      </div>
+      ${ownerSection}
+      <label class="fld" style="margin-top:12px;">ملاحظات الشقة
+        <input type="text" value="${u.notes || ''}" placeholder="أي ملاحظات إضافية..." onchange="updateUnitField('${u.apt}','notes',this.value)" />
+      </label>
+    </div>
+  `;
+}
+
+function renderUnitsCards() {
+  const container = document.getElementById('unitsCardsContainer');
+  if (!container) return;
+  const q = (document.getElementById('unitSearchInput')?.value || '').trim().toLowerCase();
+  const s = getSummary();
+  const rowMap = {};
+  s.rows.forEach(r => rowMap[String(r.apt)] = r);
+
+  const filtered = state.units.filter(u => {
+    const r = rowMap[String(u.apt)] || { arrears: 0 };
+    if (unitFilterMode === 'paid' && r.arrears > 0) return false;
+    if (unitFilterMode === 'arrears' && !(u.fee > 0 && r.arrears > 0)) return false;
+    if (!q) return true;
+    return String(u.apt).toLowerCase().includes(q)
+      || String(u.name || '').toLowerCase().includes(q)
+      || String(u.ownerName || '').toLowerCase().includes(q)
+      || String(u.phone || '').toLowerCase().includes(q);
+  });
+
+  const floorNames = { '0': 'الدور الأرضي', '1': 'الدور الأول', '2': 'الدور الثاني', '3': 'الدور الثالث', '4': 'الدور الرابع', '5': 'الدور الخامس', '6': 'الدور السادس' };
+  const grouped = {};
+  filtered.forEach(u => {
+    const fl = String(u.floor ?? '0');
+    if (!grouped[fl]) grouped[fl] = [];
+    grouped[fl].push(u);
+  });
+
+  const keys = Object.keys(grouped).sort((a, b) => Number(a) - Number(b));
+  if (!keys.length) {
+    container.innerHTML = '<div style="text-align:center;color:var(--muted);padding:18px;">لا توجد شقق مطابقة للبحث</div>';
+    return;
+  }
+
+  container.innerHTML = keys.map(fl => {
+    const label = floorNames[fl] || ('الدور ' + fl);
+    const cards = grouped[fl].map(u => {
+      const r = rowMap[String(u.apt)] || { arrears: 0, rollover2027: 0 };
+      let badge = '<span class="badge b-ok">ملتزم</span>';
+      if (u.fee === 0) badge = '<span class="badge b-warn">معفى</span>';
+      else if (r.arrears > 0) badge = `<span class="badge b-bad">متأخر ${fmt(r.arrears)}</span>`;
+      else if (r.rollover2027 > 0) badge = '<span class="badge b-ok">مدفوع مقدماً</span>';
+      const roleTag = u.role === 'مستأجر' ? `مستأجر · المالك: ${u.ownerName || 'غير محدد'}` : 'مالك';
+      return `<div class="unit-card" onclick="openUnitDetail('${u.apt}')">
+        <div class="unit-card-left">
+          <div class="icon-3d ic-blue" style="width:42px;height:42px;font-size:18px;">🏢</div>
+          <div>
+            <div class="unit-card-title">${u.apt} | ${u.name}</div>
+            <div class="unit-card-sub">${roleTag} · ${u.fee > 0 ? u.fee + ' ج.م' : 'معفى'}</div>
+          </div>
+        </div>
+        <div class="unit-card-right">${badge}<span style="color:var(--muted);font-weight:900;">‹</span></div>
+      </div>`;
+    }).join('');
+    return `<div class="floor-tag">${label}</div>${cards}`;
+  }).join('');
 }
 
 function renderAll() {
+  renderUnitsCards();
   updateOverdueBanner();
   renderServicesTable();
   const ddEl = document.getElementById('dueDayInput'); if (ddEl) ddEl.value = getDueDay();
@@ -1213,11 +1478,11 @@ function renderAll() {
   // Arrears EXCLUDES exempt (fee === 0)
   const arrRows = s.rows.filter(r => r.fee > 0 && r.arrears > 0);
   document.getElementById('arrearsTable').innerHTML =
-    `<tr><th>الشقة</th><th>الدور</th><th>الساكن</th><th>الهاتف</th><th>واتساب</th><th>الشهرية</th><th>المطلوب حتى الشهر الحالي</th><th>المسدد</th><th>المتأخرات</th></tr>` +
+    `<tr><th>الشقة</th><th>الدور</th><th>الساكن</th><th>الهاتف</th><th>حالة التذكير</th><th>إعادة إرسال</th><th>الشهرية</th><th>المطلوب حتى الشهر الحالي</th><th>المسدد</th><th>المتأخرات</th></tr>` +
     arrRows.map(r =>
-      `<tr><td><b>${r.apt}</b></td><td>${r.floor}</td><td>${r.name}</td><td>${r.phone || '-'}</td><td><button type="button" class="btn btn-success" style="padding:5px 9px;" onclick="sendWhatsAppToUnit('${r.apt}')">💬</button></td><td>${r.fee}</td><td>${fmt(r.dueToDate)}</td><td>${fmt(r.paidToDate)}</td><td><span class="badge b-bad">${fmt(r.arrears)}</span></td></tr>`
+      `<tr><td><b>${r.apt}</b></td><td>${r.floor}</td><td>${r.name}</td><td>${r.phone || '-'}</td><td>${getRemindedLabel(r.apt)}</td><td><button type="button" class="btn btn-success" style="padding:5px 9px;" onclick="sendWhatsAppToUnit('${r.apt}')">🔁 واتساب</button></td><td>${r.fee}</td><td>${fmt(r.dueToDate)}</td><td>${fmt(r.paidToDate)}</td><td><span class="badge b-bad">${fmt(r.arrears)}</span></td></tr>`
     ).join('') +
-    `<tr><td colspan="8" style="text-align:left;font-weight:800;">إجمالي المتأخرات</td><td><b>${fmt(s.totalArrears)}</b></td></tr>`;
+    `<tr><td colspan="9" style="text-align:left;font-weight:800;">إجمالي المتأخرات</td><td><b>${fmt(s.totalArrears)}</b></td></tr>`;
 
   document.getElementById('expensesTable').innerHTML = state.expenses.length
     ? `<tr><th>التاريخ</th><th>البند</th><th>التفاصيل</th><th>المبلغ</th><th>الطريقة</th><th>حذف</th></tr>` +
