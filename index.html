@@ -245,6 +245,10 @@
   <span id="backupStatusText">🟢 أوفلاين 100% — جاهز للعمل</span>
   <button class="pill-btn" onclick="exportBackup()">حفظ نسخة الآن</button>
 </div>
+<div id="overdueAlertBanner" class="banner no-print" style="display:none;background:#FEF2F2;color:#991B1B;border:1px solid #FECACA;">
+  <span id="overdueAlertText"></span>
+  <button class="pill-btn" style="background:#16A34A;color:#fff;" onclick="sendNextOverdueReminder()">📨 إرسال تذكير واتساب (للمتأخر التالي)</button>
+</div>
 
 <main>
   <!-- Dashboard -->
@@ -1102,7 +1106,54 @@ function renderWaGroupModal() {
   </div>`;
 }
 
+
+function isPastGracePeriod() {
+  const now = new Date();
+  const baseYear = Number(state.baseYear || 2026);
+  const dueDay = getDueDay();
+  if (now.getFullYear() > baseYear) return true;
+  if (now.getFullYear() === baseYear && now.getDate() >= dueDay) return true;
+  return false;
+}
+
+function getOverdueListWithPhone() {
+  const s = getSummary();
+  return s.rows.filter(r => r.fee > 0 && r.arrears > 0 && normalizeEgyptPhone(r.phone));
+}
+
+function updateOverdueBanner() {
+  const banner = document.getElementById('overdueAlertBanner');
+  const textEl = document.getElementById('overdueAlertText');
+  if (!banner || !textEl) return;
+  const s = getSummary();
+  const overdueAll = s.rows.filter(r => r.fee > 0 && r.arrears > 0);
+  const dueDay = getDueDay();
+  if (isPastGracePeriod() && overdueAll.length > 0) {
+    const withPhone = overdueAll.filter(r => normalizeEgyptPhone(r.phone)).length;
+    textEl.textContent = `⏰ عدّى يوم السماح (${dueDay}) — يوجد ${overdueAll.length} شقة عليها متأخرات (${withPhone} لديها رقم واتساب).`;
+    banner.style.display = 'flex';
+  } else {
+    banner.style.display = 'none';
+  }
+}
+
+function sendNextOverdueReminder() {
+  const list = getOverdueListWithPhone();
+  if (!list.length) {
+    showToast('لا توجد شقق متأخرة لديها أرقام هواتف مسجلة');
+    return;
+  }
+  const idx = Number(window._overdueQueueIdx || 0) % list.length;
+  const r = list[idx];
+  window._overdueQueueIdx = idx + 1;
+  const phone = normalizeEgyptPhone(r.phone);
+  const msg = `تذكير لطيف — ${state.buildingName}\nالسلام عليكم أ/ ${r.name} (شقة ${r.apt})،\nمر يوم السماح الشهري (يوم ${getDueDay()}) ويوجد مبلغ متأخر حتى الشهر الحالي بقيمة: ${fmt(r.arrears)}.\nبرجاء التكرم بالسداد في أقرب وقت، وشكراً لتعاونكم.`;
+  showToast(`فتح واتساب شقة ${r.apt} (${idx + 1}/${list.length})`);
+  window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(msg), '_blank');
+}
+
 function renderAll() {
+  updateOverdueBanner();
   renderServicesTable();
   const ddEl = document.getElementById('dueDayInput'); if (ddEl) ddEl.value = getDueDay();
   const s = getSummary();
