@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>إدارة العمارة واتحاد الملاك — v3</title>
+<style>
+  :root {
+    --primary: #0F4C5C;
+    --primary-light: #1B6B7D;
+    --accent: #E36414;
+    --bg: #F3F6F8;
+    --card: #FFFFFF;
+    --text: #1A2B34;
+    --muted: #64748B;
+    --border: #E2E8F0;
+    --success: #16A34A;
+    --success-bg: #DCFCE7;
+    --danger: #DC2626;
+    --danger-bg: #FEE2E2;
+    --warn: #D97706;
+    --warn-bg: #FEF3C7;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 48px; }
+  header {
+    background: linear-gradient(135deg, var(--primary), #1B4965);
+    color: #fff; padding: 14px 18px; position: sticky; top: 0; z-index: 50;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  }
+  header h1 { margin: 0; font-size: 19px; font-weight: 800; }
+  header .sub { font-size: 12px; opacity: 0.88; margin-top: 2px; }
+  .nav-bar {
+    background: #fff; border-bottom: 1px solid var(--border);
+    padding: 8px 14px; display: flex; gap: 8px; overflow-x: auto;
+    position: sticky; top: 64px; z-index: 40;
+  }
+  .nav-btn {
+    border: 1px solid var(--border); background: #F8FAFC; color: var(--text);
+    padding: 8px 13px; border-radius: 10px; cursor: pointer; font-weight: 700;
+    font-size: 13px; white-space: nowrap; transition: 0.15s;
+  }
+  .nav-btn:hover { background: #EBF3F5; }
+  .nav-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  main { max-width: 1240px; margin: 16px auto; padding: 0 14px; }
+  .tab { display: none; }
+  .tab.active { display: block; }
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 16px;
+  }
+  .kpi {
+    background: var(--card); border-radius: 14px; padding: 14px;
+    border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .kpi .label { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .kpi .val { font-size: 21px; font-weight: 800; margin-top: 5px; color: var(--primary); }
+  .kpi.success .val { color: var(--success); }
+  .kpi.danger .val { color: var(--danger); }
+  .kpi.warn .val { color: var(--warn); }
+  .card {
+    background: var(--card); border-radius: 14px; padding: 16px;
+    border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04); margin-bottom: 14px;
+  }
+  .card h2 {
+    margin: 0 0 12px; font-size: 16px; color: var(--primary);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+  }
+  .form-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; align-items: end;
+  }
+  label.fld { display: flex; flex-direction: column; font-size: 12px; font-weight: 700; color: var(--muted); gap: 4px; }
+  input, select {
+    padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px;
+    font-size: 14px; background: #FFFDF7; color: var(--text); outline: none;
+  }
+  input:focus, select:focus { border-color: var(--primary); background: #fff; }
+  .btn {
+    padding: 9px 14px; border: none; border-radius: 9px; font-weight: 700;
+    cursor: pointer; font-size: 13px; transition: 0.15s;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-light); }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-danger { background: var(--danger); color: #fff; padding: 5px 10px; font-size: 12px; }
+  .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 8px 7px; border-bottom: 1px solid var(--border); text-align: center; white-space: nowrap; }
+  th { background: var(--primary); color: #fff; font-weight: 700; position: sticky; top: 0; }
+  tr:nth-child(even) td { background: #F8FAFC; }
+  .badge {
+    display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  }
+  .b-ok { background: var(--success-bg); color: var(--success); }
+  .b-bad { background: var(--danger-bg); color: var(--danger); }
+  .b-warn { background: var(--warn-bg); color: var(--warn); }
+  .preview-box {
+    margin-top: 12px; padding: 12px; border-radius: 10px;
+    background: #F0F9FF; border: 1px solid #BAE6FD; font-size: 13px; color: #0C4A6E;
+  }
+  .month-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .m-pill {
+    background: #fff; border: 1px solid #7DD3FC; color: #0369A1;
+    padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 700;
+  }
+  .receipt-box {
+    max-width: 600px; margin: 0 auto; border: 2px solid var(--primary); border-radius: 12px; overflow: hidden; background: #fff;
+  }
+  .receipt-head {
+    background: var(--primary); color: #fff; text-align: center; padding: 14px;
+  }
+  .receipt-head h3 { margin: 0; font-size: 19px; }
+  .receipt-body { padding: 16px; }
+  .r-row {
+    display: flex; justify-content: space-between; padding: 8px 10px; border-bottom: 1px solid #EEF2F6; font-size: 14px; gap: 12px;
+  }
+  .r-row strong { color: var(--primary); text-align: left; }
+  .r-months {
+    margin: 12px 0; padding: 10px; background: #F8FAFC; border: 1px solid var(--border); border-radius: 8px; font-size: 13px;
+  }
+  .r-sign {
+    display: flex; justify-content: space-between; padding: 26px 16px 8px; font-weight: 700; font-size: 13px;
+  }
+  .banner {
+    background: #FFF8E6; border-bottom: 1px solid #F3E0A8; padding: 6px 16px;
+    font-size: 12px; color: #7A5A00; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+  }
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #1A2B34; color: #fff; padding: 10px 20px; border-radius: 10px;
+    font-size: 13px; font-weight: 700; display: none; z-index: 999;
+  }
+  @media print {
+    header, .nav-bar, .banner, .no-print { display: none !important; }
+    body { background: #fff; padding: 0; }
+    .card { border: none; box-shadow: none; padding: 0; }
+    .tab { display: none !important; }
+    .tab.print-target { display: block !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="no-print">
+  <div>
+    <h1>🏢 إدارة العمارة واتحاد الملاك</h1>
+    <div class="sub">نسخة v3 أوفلاين 100% — وصل توريد + ترحيل سنوات + PDF</div>
+  </div>
+  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+    <button class="btn btn-outline" onclick="exportBackup()">💾 نسخ احتياطي</button>
+    <button class="btn btn-outline" onclick="document.getElementById('importFile').click()">📂 استعادة</button>
+    <button class="btn btn-danger" onclick="clearAllMoney()">🗑️ تصفير الفلوس</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+  </div>
+</header>
+
+<div class="banner no-print">
+  <span id="backupStatusText">🟢 التطبيق يعمل أوفلاين بالكامل — تم بدء الحسابات من الصفر (0 ج.م)</span>
+  <button class="btn btn-outline" style="padding:4px 10px; font-size:11px;" onclick="exportBackup()">حفظ نسخة احتياطية الآن</button>
+</div>
+
+<div class="nav-bar no-print">
+  <button class="nav-btn active" onclick="showTab('dashboard', this)">🏠 الرئيسية</button>
+  <button class="nav-btn" onclick="showTab('receipts', this)">🧾 وصل توريد / الإيصالات</button>
+  <button class="nav-btn" onclick="showTab('print_receipt', this)">🖨️ إيصال سداد (PDF / مشاركة)</button>
+  <button class="nav-btn" onclick="showTab('collection2026', this)">📅 تحصيل 2026</button>
+  <button class="nav-btn" onclick="showTab('collection2027', this)">📆 تحصيل 2027 (المرحل)</button>
+  <button class="nav-btn" onclick="showTab('arrears', this)">⚠️ المتأخرات (PDF / مشاركة)</button>
+  <button class="nav-btn" onclick="showTab('expenses', this)">💸 المصروفات</button>
+  <button class="nav-btn" onclick="showTab('units', this)">👥 الشهرية وبيانات الشقق</button>
+</div>
+
+<main>
+  <!-- Dashboard -->
+  <section id="dashboard" class="tab active">
+    <div class="kpi-grid" id="kpiGrid"></div>
+    <div class="card">
+      <h2>⚡ إجراءات سريعة</h2>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button class="btn btn-primary" onclick="goTab('receipts')">➕ وصل توريد جديد</button>
+        <button class="btn btn-accent" onclick="goTab('print_receipt')">🖨️ طباعة / PDF إيصال</button>
+        <button class="btn btn-outline" onclick="goTab('arrears')">⚠️ المتأخرات (PDF)</button>
+        <button class="btn btn-outline" onclick="goTab('units')">✏️ تعديل شهرية الشقق</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>📊 أحدث وصولات التوريد</h2>
+      <div class="table-wrap"><table id="recentReceiptsTable"></table></div>
+    </div>
+  </section>
+
+  <!-- Receipt Log / Supply Voucher -->
+  <section id="receipts" class="tab">
+    <div class="card">
+      <h2>➕ إصدار وصل توريد جديد <span style="font-size:12px;color:var(--muted);font-weight:400;">(اكتب المبلغ فقط — يتقسم تلقائياً على الشهور ويرحّل الفائض لـ 2027 وما بعدها)</span></h2>
+      <form id="receiptForm" class="form-grid" onsubmit="addReceipt(event)">
+        <label class="fld">رقم الوصل<input type="text" id="recNo" required /></label>
+        <label class="fld">التاريخ<input type="date" id="recDate" required /></label>
+        <label class="fld">رقم الشقة<select id="recApt" required onchange="previewAptInfo()"></select></label>
+        <label class="fld">المبلغ المدفوع (ج.م)<input type="number" id="recAmount" min="1" step="1" required placeholder="مثال: 500" oninput="previewAptInfo()" /></label>
+        <label class="fld">طريقة الدفع
+          <select id="recMethod">
+            <option value="نقدي">نقدي</option>
+            <option value="تحويل بنكي">تحويل بنكي</option>
+            <option value="إنستاباي">إنستاباي</option>
+            <option value="فودافون كاش">فودافون كاش</option>
+          </select>
+        </label>
+        <label class="fld">ملاحظات<input type="text" id="recNotes" placeholder="اختياري" /></label>
+        <button type="submit" class="btn btn-primary">حفظ وصل التوريد</button>
+      </form>
+      <div id="aptPreview" class="preview-box"></div>
+    </div>
+    <div class="card">
+      <h2>🧾 سجل وصولات التوريد الكامل</h2>
+      <div class="table-wrap"><table id="receiptsTable"></table></div>
+    </div>
+  </section>
+
+  <!-- Printable Receipt -->
+  <section id="print_receipt" class="tab">
+    <div class="card no-print">
+      <div class="form-grid">
+        <label class="fld">اختر رقم الوصل للعرض والمشاركة
+          <select id="pickReceipt" onchange="renderReceiptCard()"></select>
+        </label>
+        <button class="btn btn-accent" onclick="printSection('print_receipt')">🖨️ حفظ PDF / طباعة الإيصال</button>
+        <button class="btn btn-success" onclick="shareReceiptText()">📤 مشاركة / واتساب</button>
+      </div>
+    </div>
+    <div id="receiptCardContainer"></div>
+  </section>
+
+  <!-- Collection 2026 -->
+  <section id="collection2026" class="tab">
+    <div class="card">
+      <h2>📅 تحصيل الشهرية 2026 (مقسم تلقائياً بالشهور من وصولات التوريد)</h2>
+      <div class="table-wrap"><table id="col2026Table"></table></div>
+    </div>
+  </section>
+
+  <!-- Collection 2027 -->
+  <section id="collection2027" class="tab">
+    <div class="card">
+      <h2>📆 تحصيل 2027 (الفلوس الزيادة المرحلة تلقائياً ومقسمة بالشهور)</h2>
+      <div class="table-wrap"><table id="col2027Table"></table></div>
+    </div>
+  </section>
+
+  <!-- Arrears -->
+  <section id="arrears" class="tab">
+    <div class="card">
+      <h2>⚠️ كشف المتأخرات (المعفيين مستبعدون تماماً)
+        <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-accent" onclick="printSection('arrears')">🖨️ حفظ PDF / طباعة الكشف</button>
+          <button class="btn btn-success" onclick="shareArrearsText()">📤 مشاركة / واتساب</button>
+        </div>
+      </h2>
+      <div class="table-wrap"><table id="arrearsTable"></table></div>
+    </div>
+  </section>
+
+  <!-- Expenses -->
+  <section id="expenses" class="tab">
+    <div class="card">
+      <h2>➕ إضافة مصروف جديد</h2>
+      <form class="form-grid" onsubmit="addExpense(event)">
+        <label class="fld">التاريخ<input type="date" id="expDate" required /></label>
+        <label class="fld">بند المصروف<input type="text" id="expCat" placeholder="صيانة مصعد / كهرباء / نظافة" required /></label>
+        <label class="fld">التفاصيل<input type="text" id="expDet" placeholder="وصف مختصر" /></label>
+        <label class="fld">المبلغ (ج.م)<input type="number" id="expAmt" min="1" required /></label>
+        <label class="fld">طريقة الدفع
+          <select id="expMethod">
+            <option value="نقدي">نقدي</option>
+            <option value="تحويل بنكي">تحويل بنكي</option>
+          </select>
+        </label>
+        <button type="submit" class="btn btn-primary">إضافة المصروف</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>💸 سجل المصروفات</h2>
+      <div class="table-wrap"><table id="expensesTable"></table></div>
+    </div>
+  </section>
+
+  <!-- Units & Monthly Fee Editor -->
+  <section id="units" class="tab">
+    <div class="card">
+      <h2>👥 تعديل الشهرية وبيانات الشقق (28 شقة)
+        <span style="font-size:12px;color:var(--muted);font-weight:400;">(اكتب 0 لجعل الشقة معفاة من الدفع — وتختفي تلقائياً من المتأخرات)</span>
+      </h2>
+      <div class="table-wrap"><table id="unitsTable"></table></div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const STORAGE_KEY = 'building_manager_app_v3';
+const DEFAULT_DATA = {"buildingName": "اتحاد ملاك العمارة", "baseYear": 2026, "openingBalance": 0, "units": [{"apt": "1", "floor": "0", "name": "مدام صفاء", "role": "مستأجر", "phone": "", "fee": 50.0, "status": "مسكونة", "notes": ""}, {"apt": "2", "floor": "0", "name": "صندوق الاسكان", "role": "مستأجر", "phone": "", "fee": 0.0, "status": "مغلقة", "notes": ""}, {"apt": "3", "floor": "0", "name": "مهندس نائل فكرى", "role": "مالك", "phone": "", "fee": 0.0, "status": "مغلقة", "notes": ""}, {"apt": "4", "floor": "0", "name": "عقيد شريف النجدى", "role": "مالك", "phone": "0 10 93532231", "fee": 50.0, "status": "مسكونة", "notes": ""}, {"apt": "11", "floor": "1", "name": "مهندس مهند", "role": "مالك", "phone": "0 12 23693738", "fee": 50.0, "status": "مسكونة", "notes": ""}, {"apt": "12", "floor": "1", "name": "الشيخ عبدالله رمضان", "role": "مستأجر", "phone": "01144388087", "fee": 50.0, "status": "مسكونة", "notes": ""}, {"apt": "13", "floor": "1", "name": "عميد صلاح حسن", "role": "مالك", "phone": "01150002233", "fee": 50.0, "status": "مسكونة", "notes": ""}, {"apt": "14", "floor": "1", "name": "عميد ثروت فريد", "role": "مالك", "phone": "1021800088", "fee": 50.0, "status": "مسكونة", "notes": ""}, {"apt": "21", "floor": "2", "name": "عميد نشأت عريضة", "role": "مالك", "phone": "01001815186", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "22", "floor": "2", "name": "عميد خالد", "role": "مستأجر", "phone": "01080834002", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "23", "floor": "2", "name": "دكتور محمد مصطفى", "role": "مستأجر", "phone": "01153960353", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "24", "floor": "2", "name": "عقيد اسلام ابراهيم", "role": "مالك", "phone": "01095006055", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "31", "floor": "3", "name": "عقيد معتز ابراهيم", "role": "مالك", "phone": "0100168857", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "32", "floor": "3", "name": "عميد عمرو عبدالمقصود", "role": "مالك", "phone": "01125228855", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "33", "floor": "3", "name": "عقيد محمد ابراهيم", "role": "مالك", "phone": "01006908788", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "34", "floor": "3", "name": "عميد شريف يونس", "role": "مالك", "phone": "01028507040", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "41", "floor": "4", "name": "عميد محمد المليجى", "role": "مالك", "phone": "01001116424", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "42", "floor": "4", "name": "مهندس حازم عبدالله توفيق", "role": "مالك", "phone": "01555849988", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "43", "floor": "4", "name": "أ سامح محمد", "role": "مستأجر", "phone": "01004123078", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "44", "floor": "4", "name": "عميد محمد سليمان", "role": "مالك", "phone": "01005108370", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "51", "floor": "5", "name": "مقدم امير سعد", "role": "مالك", "phone": "01006225452", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "52", "floor": "5", "name": "أ محمود رجب", "role": "مستأجر", "phone": "01120078507", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "53", "floor": "5", "name": "مهندس عبدالمنعم عبدالجليل", "role": "مالك", "phone": "966561481029", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "54", "floor": "5", "name": "مهندس محمد يوسف", "role": "مالك", "phone": "01112340609", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "61", "floor": "6", "name": "مقدم احمد عبدالحميد", "role": "مالك", "phone": "0100 208 3022", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "62", "floor": "6", "name": "مقدم انس احمد رزق", "role": "مالك", "phone": "01001316485", "fee": 0.0, "status": "مغلقة", "notes": ""}, {"apt": "63", "floor": "6", "name": "مهندس ممدوح عزب", "role": "مستأجر", "phone": "0 10 02552789", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "64", "floor": "6", "name": "مهندس جمال عطالله", "role": "مستأجر", "phone": "0 122 392 5265", "fee": 100.0, "status": "مسكونة", "notes": ""}], "receipts": [], "expenses": []};
+const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) return JSON.parse(saved);
+  } catch(e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2600);
+}
+
+function showTab(id, btn) {
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  renderAll();
+}
+
+function goTab(id) {
+  const btn = Array.from(document.querySelectorAll('.nav-btn')).find(b => b.getAttribute('onclick').includes("'" + id + "'"));
+  showTab(id, btn);
+}
+
+function printSection(id) {
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('print-target'));
+  document.getElementById(id).classList.add('print-target');
+  window.print();
+  setTimeout(() => document.getElementById(id).classList.remove('print-target'), 500);
+}
+
+function fmt(n) {
+  return Number(n || 0).toLocaleString('ar-EG') + ' ج.م';
+}
+
+function getUnit(apt) {
+  return state.units.find(u => String(u.apt) === String(apt)) || { apt, name: '-', floor: '-', fee: 0 };
+}
+
+function clearAllMoney() {
+  if (!confirm('هل تريد مسح كل الوصولات والمصروفات وتصفير الفلوس مع الاحتفاظ ببيانات الـ 28 شقة؟')) return;
+  state.receipts = [];
+  state.expenses = [];
+  state.openingBalance = 0;
+  saveState();
+  initFormDefaults();
+  renderAll();
+  showToast('تم تصفير جميع الفلوس بنجاح ✅');
+}
+
+function updateUnitFee(apt, val) {
+  const u = state.units.find(x => String(x.apt) === String(apt));
+  if (!u) return;
+  u.fee = Math.max(0, Number(val || 0));
+  saveState();
+  initFormDefaults();
+  renderAll();
+  showToast(`تم تحديث شهرية شقة ${apt} إلى ${u.fee} ج.م ✅`);
+}
+
+function updateUnitStatus(apt, val) {
+  const u = state.units.find(x => String(x.apt) === String(apt));
+  if (!u) return;
+  u.status = val;
+  saveState();
+  showToast(`تم تحديث حالة شقة ${apt} ✅`);
+}
+
+function calcWaterfall(fee, totalPaid) {
+  let rem = totalPaid;
+  const m2026 = [];
+  const m2027 = [];
+  if (fee > 0) {
+    for (let i = 0; i < 12; i++) {
+      const pay = Math.min(fee, rem);
+      m2026.push(pay);
+      rem -= pay;
+    }
+    for (let i = 0; i < 12; i++) {
+      const pay = Math.min(fee, rem);
+      m2027.push(pay);
+      rem -= pay;
+    }
+  } else {
+    for (let i = 0; i < 12; i++) { m2026.push(0); m2027.push(0); }
+  }
+  const paid2026 = m2026.reduce((a,b) => a+b, 0);
+  const due2026 = fee * 12;
+  const arrears = fee > 0 ? Math.max(0, due2026 - paid2026) : 0;
+  const rollover2027 = fee > 0 ? Math.max(0, totalPaid - paid2026) : 0;
+  const rollover2028 = fee > 0 ? Math.max(0, rem) : 0;
+
+  let status = 'معفى';
+  if (fee > 0) {
+    if (arrears === 0) status = 'مسدد بالكامل';
+    else if (paid2026 > 0) status = 'مسدد جزئياً';
+    else status = 'متأخر';
+  }
+  return { m2026, paid2026, due2026, arrears, rollover2027, m2027, rollover2028, status };
+}
+
+function describeCoveredMonths(fee, amount, startPaidBefore = 0) {
+  if (fee <= 0) return { label: 'شقة معفاة من الدفع', pills: [] };
+  if (amount <= 0) return { label: 'أدخل المبلغ لتوضيح الشهور المغطاة', pills: [] };
+  const totalAfter = startPaidBefore + amount;
+  const startMonthIdx = Math.floor(startPaidBefore / fee);
+  let rem = amount;
+  let currPaid = startPaidBefore;
+  const pills = [];
+  let guard = 0;
+  while (rem > 0 && guard < 60) {
+    const mIdx = Math.floor(currPaid / fee);
+    const year = 2026 + Math.floor(mIdx / 12);
+    const mName = MONTHS[mIdx % 12];
+    const usedInMonth = currPaid % fee;
+    const needed = fee - usedInMonth;
+    const take = Math.min(rem, needed);
+    const tag = take < fee ? `${mName} ${year} (${take}/${fee})` : `${mName} ${year}`;
+    pills.push(tag);
+    rem -= take;
+    currPaid += take;
+    guard++;
+  }
+  const countStr = (amount / fee).toFixed(1).replace(/\.0$/, '');
+  return { label: `المبلغ يغطي ${countStr} شهر:`, pills };
+}
+
+function getSummary() {
+  const paidByApt = {};
+  state.receipts.forEach(r => {
+    paidByApt[r.apt] = (paidByApt[r.apt] || 0) + Number(r.amount || 0);
+  });
+  let totalCollected = 0, totalArrears = 0, paidUnits = 0, arrearsUnits = 0, activeUnits = 0;
+  const rows = state.units.map(u => {
+    const paid = paidByApt[u.apt] || 0;
+    totalCollected += paid;
+    const wf = calcWaterfall(u.fee, paid);
+    if (u.fee > 0) {
+      activeUnits++;
+      totalArrears += wf.arrears;
+      if (wf.arrears === 0) paidUnits++;
+      else arrearsUnits++;
+    }
+    return { ...u, totalPaid: paid, ...wf };
+  });
+  const totalExpenses = state.expenses.reduce((a,b) => a + Number(b.amount || 0), 0);
+  const balance = (state.openingBalance || 0) + totalCollected - totalExpenses;
+  return { rows, totalCollected, totalExpenses, balance, totalArrears, paidUnits, arrearsUnits, activeUnits };
+}
+
+function previewAptInfo() {
+  const apt = document.getElementById('recApt').value;
+  const amt = Number(document.getElementById('recAmount').value || 0);
+  const u = getUnit(apt);
+  const prevPaid = state.receipts
+    .filter(r => String(r.apt) === String(apt))
+    .reduce((a,b) => a + Number(b.amount || 0), 0);
+  const cov = describeCoveredMonths(u.fee, amt, prevPaid);
+  let pillsHtml = cov.pills.length
+    ? `<div class="month-pills">${cov.pills.map(p => `<span class="m-pill">${p}</span>`).join('')}</div>`
+    : '';
+  document.getElementById('aptPreview').innerHTML =
+    `<div><b>الساكن:</b> ${u.name} | <b>الدور:</b> ${u.floor} | <b>الشهرية:</b> ${u.fee > 0 ? u.fee + ' ج.م' : 'معفى'} | <b>المدفوع سابقاً:</b> ${fmt(prevPaid)}</div>
+     <div style="margin-top:6px;">${cov.label}</div>${pillsHtml}`;
+}
+
+function addReceipt(e) {
+  e.preventDefault();
+  const no = document.getElementById('recNo').value.trim();
+  const date = document.getElementById('recDate').value;
+  const apt = document.getElementById('recApt').value;
+  const amount = Number(document.getElementById('recAmount').value || 0);
+  const method = document.getElementById('recMethod').value;
+  const notes = document.getElementById('recNotes').value.trim();
+  const u = getUnit(apt);
+  const prevPaid = state.receipts
+    .filter(r => String(r.apt) === String(apt))
+    .reduce((a,b) => a + Number(b.amount || 0), 0);
+  const cov = describeCoveredMonths(u.fee, amount, prevPaid);
+  state.receipts.unshift({ no, date, apt, amount, method, notes, monthsList: cov.pills });
+  saveState();
+  e.target.reset();
+  initFormDefaults();
+  renderAll();
+  showToast('تم حفظ وصل التوريد وتقسيمه على الشهور تلقائياً ✅');
+}
+
+function deleteReceipt(idx) {
+  if (!confirm('حذف هذا الوصل؟')) return;
+  state.receipts.splice(idx, 1);
+  saveState();
+  renderAll();
+  showToast('تم الحذف');
+}
+
+function addExpense(e) {
+  e.preventDefault();
+  state.expenses.unshift({
+    date: document.getElementById('expDate').value,
+    no: 'EXP-' + (state.expenses.length + 1),
+    category: document.getElementById('expCat').value.trim(),
+    details: document.getElementById('expDet').value.trim(),
+    amount: Number(document.getElementById('expAmt').value || 0),
+    method: document.getElementById('expMethod').value,
+    notes: ''
+  });
+  saveState();
+  e.target.reset();
+  document.getElementById('expDate').value = new Date().toISOString().slice(0,10);
+  renderAll();
+  showToast('تم إضافة المصروف ✅');
+}
+
+function deleteExpense(idx) {
+  if (!confirm('حذف هذا المصروف؟')) return;
+  state.expenses.splice(idx, 1);
+  saveState();
+  renderAll();
+}
+
+function exportBackup() {
+  const nowStr = new Date().toISOString().slice(0,10);
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'building_backup_v3_' + nowStr + '.json';
+  a.click();
+  try { localStorage.setItem('building_manager_last_backup_v3', nowStr); } catch(e) {}
+  updateBackupStatus();
+  showToast('تم تحميل ملف النسخة الاحتياطية ✅');
+}
+
+function updateBackupStatus() {
+  const el = document.getElementById('backupStatusText');
+  if (!el) return;
+  let last = null;
+  try { last = localStorage.getItem('building_manager_last_backup_v3'); } catch(e) {}
+  el.textContent = last
+    ? '🟢 أوفلاين 100% — آخر نسخة احتياطية: ' + last
+    : '🟢 أوفلاين 100% — تم تصفير الفلوس جاهز للإدخال من الصفر';
+}
+
+function importBackup(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      state = JSON.parse(ev.target.result);
+      saveState();
+      initFormDefaults();
+      renderAll();
+      showToast('تم استعادة النسخة الاحتياطية ✅');
+    } catch(err) {
+      alert('ملف غير صالح');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function initFormDefaults() {
+  const nextNo = 1000 + state.receipts.length + 1;
+  document.getElementById('recNo').value = nextNo;
+  document.getElementById('recDate').value = new Date().toISOString().slice(0,10);
+  document.getElementById('expDate').value = new Date().toISOString().slice(0,10);
+  const aptSel = document.getElementById('recApt');
+  const prevApt = aptSel.value;
+  aptSel.innerHTML = state.units.map(u =>
+    `<option value="${u.apt}">شقة ${u.apt} - ${u.name} (${u.fee > 0 ? u.fee + ' ج.م' : 'معفى'})</option>`
+  ).join('');
+  if (prevApt) aptSel.value = prevApt;
+  previewAptInfo();
+}
+
+function getCurrentReceiptShareText() {
+  const idx = Number(document.getElementById('pickReceipt').value || 0);
+  const r = state.receipts[idx];
+  if (!r) return '';
+  const u = getUnit(r.apt);
+  const s = getSummary();
+  const ur = s.rows.find(x => String(x.apt) === String(r.apt)) || { paid2026: 0, arrears: 0, rollover2027: 0 };
+  const mText = (r.monthsList && r.monthsList.length) ? r.monthsList.join('، ') : '-';
+  return `🧾 وصل توريد — ${state.buildingName}
+رقم الوصل: ${r.no}
+التاريخ: ${r.date}
+الشقة: ${u.apt} (الدور ${u.floor})
+الساكن: ${u.name}
+المبلغ المدفوع: ${fmt(r.amount)}
+طريقة الدفع: ${r.method}
+الشهور المغطاة: ${mText}
+إجمالي المسدد في 2026: ${fmt(ur.paid2026)}
+المتبقي / المتأخرات: ${fmt(ur.arrears)}
+المرحل لعام 2027: ${fmt(ur.rollover2027)}`;
+}
+
+function shareReceiptText() {
+  const text = getCurrentReceiptShareText();
+  if (!text) return showToast('لا يوجد إيصال للمشاركة');
+  if (navigator.share) {
+    navigator.share({ title: 'إيصال سداد', text }).catch(() => {});
+  } else {
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+  }
+}
+
+function shareArrearsText() {
+  const s = getSummary();
+  const arrRows = s.rows.filter(r => r.fee > 0 && r.arrears > 0);
+  if (!arrRows.length) return showToast('لا توجد متأخرات حالياً');
+  const lines = arrRows.map(r => `• شقة ${r.apt} (${r.name}): ${fmt(r.arrears)}`).join('\n');
+  const text = `⚠️ كشف متأخرات ${state.buildingName} (2026)\n${lines}\n\nإجمالي المتأخرات: ${fmt(s.totalArrears)}`;
+  if (navigator.share) {
+    navigator.share({ title: 'كشف المتأخرات', text }).catch(() => {});
+  } else {
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+  }
+}
+
+function renderReceiptCard() {
+  const idx = Number(document.getElementById('pickReceipt').value || 0);
+  const r = state.receipts[idx];
+  const box = document.getElementById('receiptCardContainer');
+  if (!r) {
+    box.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">لا توجد وصولات توريد مسجلة بعد. أضف أول وصل من تبويب «وصل توريد / الإيصالات».</div>';
+    return;
+  }
+  const u = getUnit(r.apt);
+  const months = u.fee > 0 ? (r.amount / u.fee).toFixed(1).replace(/\.0$/, '') : 0;
+  const s = getSummary();
+  const ur = s.rows.find(x => String(x.apt) === String(r.apt)) || { paid2026: 0, arrears: 0, rollover2027: 0 };
+  const mPills = (r.monthsList && r.monthsList.length)
+    ? r.monthsList.map(p => `<span class="m-pill">${p}</span>`).join(' ')
+    : '-';
+  box.innerHTML = `
+    <div class="receipt-box">
+      <div class="receipt-head">
+        <h3>${state.buildingName}</h3>
+        <div>وصل توريد نقدية / إيصال سداد</div>
+      </div>
+      <div class="receipt-body">
+        <div class="r-row"><span>رقم الوصل</span><strong>${r.no}</strong></div>
+        <div class="r-row"><span>التاريخ</span><strong>${r.date}</strong></div>
+        <div class="r-row"><span>رقم الشقة / الدور</span><strong>${u.apt} (الدور ${u.floor})</strong></div>
+        <div class="r-row"><span>اسم المالك / الساكن</span><strong>${u.name}</strong></div>
+        <div class="r-row"><span>الشهرية المعتمدة</span><strong>${fmt(u.fee)}</strong></div>
+        <div class="r-row"><span>طريقة الدفع</span><strong>${r.method}</strong></div>
+        <div class="r-row"><span>المبلغ المدفوع</span><strong>${fmt(r.amount)}</strong></div>
+        <div class="r-row"><span>عدد الشهور</span><strong>${months} شهر</strong></div>
+        <div class="r-months"><b>الشهور المغطاة بهذا الوصل:</b><div class="month-pills">${mPills}</div></div>
+        <div class="r-row"><span>إجمالي المسدد في 2026</span><strong>${fmt(ur.paid2026)}</strong></div>
+        <div class="r-row"><span>المتبقي / المتأخرات (2026)</span><strong>${fmt(ur.arrears)}</strong></div>
+        <div class="r-row"><span>المرحل لعام 2027</span><strong>${fmt(ur.rollover2027)}</strong></div>
+        <div class="r-row"><span>ملاحظات</span><strong>${r.notes || '-'}</strong></div>
+        <div class="r-sign">
+          <span>توقيع المستلم / أمين الصندوق</span>
+          <span>توقيع الساكن</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderAll() {
+  const s = getSummary();
+
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="kpi success"><div class="label">إجمالي التحصيل</div><div class="val">${fmt(s.totalCollected)}</div></div>
+    <div class="kpi warn"><div class="label">إجمالي المصروفات</div><div class="val">${fmt(s.totalExpenses)}</div></div>
+    <div class="kpi"><div class="label">صافي رصيد الصندوق</div><div class="val">${fmt(s.balance)}</div></div>
+    <div class="kpi danger"><div class="label">إجمالي المتأخرات</div><div class="val">${fmt(s.totalArrears)}</div></div>
+    <div class="kpi success"><div class="label">شقق مسددة بالكامل</div><div class="val">${s.paidUnits} / ${s.activeUnits}</div></div>
+    <div class="kpi danger"><div class="label">شقق عليها متأخرات</div><div class="val">${s.arrearsUnits}</div></div>
+  `;
+
+  document.getElementById('recentReceiptsTable').innerHTML = state.receipts.length
+    ? `<tr><th>رقم الوصل</th><th>التاريخ</th><th>الشقة</th><th>الساكن</th><th>المبلغ</th><th>الشهور المغطاة</th></tr>` +
+      state.receipts.slice(0, 8).map(r => {
+        const u = getUnit(r.apt);
+        return `<tr><td>${r.no}</td><td>${r.date}</td><td>${r.apt}</td><td>${u.name}</td><td><b>${fmt(r.amount)}</b></td><td>${(r.monthsList || []).join('، ') || '-'}</td></tr>`;
+      }).join('')
+    : `<tr><td style="padding:18px;color:var(--muted);">لا توجد وصولات توريد مسجلة حالياً — الرصيد 0 ج.م</td></tr>`;
+
+  document.getElementById('receiptsTable').innerHTML = state.receipts.length
+    ? `<tr><th>رقم الوصل</th><th>التاريخ</th><th>الشقة</th><th>الساكن</th><th>الشهرية</th><th>المبلغ</th><th>الشهور المغطاة</th><th>الطريقة</th><th>ملاحظات</th><th>حذف</th></tr>` +
+      state.receipts.map((r, i) => {
+        const u = getUnit(r.apt);
+        return `<tr><td>${r.no}</td><td>${r.date}</td><td>${r.apt}</td><td>${u.name}</td><td>${u.fee}</td><td><b>${fmt(r.amount)}</b></td><td>${(r.monthsList || []).join('، ') || '-'}</td><td>${r.method}</td><td>${r.notes || '-'}</td>
+        <td><button class="btn btn-danger" onclick="deleteReceipt(${i})">حذف</button></td></tr>`;
+      }).join('')
+    : `<tr><td style="padding:18px;color:var(--muted);">لا توجد وصولات بعد</td></tr>`;
+
+  const pick = document.getElementById('pickReceipt');
+  const prevVal = pick.value;
+  pick.innerHTML = state.receipts.map((r, i) => {
+    const u = getUnit(r.apt);
+    return `<option value="${i}">وصل ${r.no} — شقة ${r.apt} (${u.name}) — ${r.amount} ج.م</option>`;
+  }).join('');
+  if (prevVal && state.receipts[prevVal]) pick.value = prevVal;
+  renderReceiptCard();
+
+  document.getElementById('col2026Table').innerHTML =
+    `<tr><th>الشقة</th><th>الساكن</th><th>الشهرية</th><th>إجمالي المدفوع</th>` +
+    MONTHS.map(m => `<th>${m}</th>`).join('') +
+    `<th>المتبقي</th><th>مرحل 2027</th><th>الحالة</th></tr>` +
+    s.rows.map(r => {
+      const bCls = r.status === 'مسدد بالكامل' ? 'b-ok' : (r.status === 'متأخر' ? 'b-bad' : 'b-warn');
+      return `<tr><td><b>${r.apt}</b></td><td>${r.name}</td><td>${r.fee}</td><td><b>${r.totalPaid}</b></td>` +
+        r.m2026.map(v => `<td>${v}</td>`).join('') +
+        `<td>${r.arrears}</td><td>${r.rollover2027}</td><td><span class="badge ${bCls}">${r.status}</span></td></tr>`;
+    }).join('');
+
+  document.getElementById('col2027Table').innerHTML =
+    `<tr><th>الشقة</th><th>الساكن</th><th>الشهرية</th><th>المرحل من 2026</th>` +
+    MONTHS.map(m => `<th>${m}</th>`).join('') + `<th>مرحل 2028</th></tr>` +
+    s.rows.filter(r => r.fee > 0).map(r =>
+      `<tr><td><b>${r.apt}</b></td><td>${r.name}</td><td>${r.fee}</td><td><b>${r.rollover2027}</b></td>` +
+      r.m2027.map(v => `<td>${v}</td>`).join('') + `<td>${r.rollover2028}</td></tr>`
+    ).join('');
+
+  // Arrears EXCLUDES exempt (fee === 0)
+  const arrRows = s.rows.filter(r => r.fee > 0 && r.arrears > 0);
+  document.getElementById('arrearsTable').innerHTML =
+    `<tr><th>الشقة</th><th>الدور</th><th>الساكن</th><th>الهاتف</th><th>الشهرية</th><th>المطلوب السنوي</th><th>المسدد</th><th>المتأخرات</th></tr>` +
+    arrRows.map(r =>
+      `<tr><td><b>${r.apt}</b></td><td>${r.floor}</td><td>${r.name}</td><td>${r.phone || '-'}</td><td>${r.fee}</td><td>${fmt(r.due2026)}</td><td>${fmt(r.paid2026)}</td><td><span class="badge b-bad">${fmt(r.arrears)}</span></td></tr>`
+    ).join('') +
+    `<tr><td colspan="7" style="text-align:left;font-weight:800;">إجمالي المتأخرات</td><td><b>${fmt(s.totalArrears)}</b></td></tr>`;
+
+  document.getElementById('expensesTable').innerHTML = state.expenses.length
+    ? `<tr><th>التاريخ</th><th>البند</th><th>التفاصيل</th><th>المبلغ</th><th>الطريقة</th><th>حذف</th></tr>` +
+      state.expenses.map((ex, i) =>
+        `<tr><td>${ex.date}</td><td><b>${ex.category}</b></td><td>${ex.details}</td><td>${fmt(ex.amount)}</td><td>${ex.method}</td>
+        <td><button class="btn btn-danger" onclick="deleteExpense(${i})">حذف</button></td></tr>`
+      ).join('')
+    : `<tr><td style="padding:18px;color:var(--muted);">لا توجد مصروفات مسجلة حالياً</td></tr>`;
+
+  document.getElementById('unitsTable').innerHTML =
+    `<tr><th>الشقة</th><th>الدور</th><th>الساكن</th><th>الصفة</th><th>الهاتف</th><th>الشهرية (قابلة للتعديل)</th><th>الحالة</th></tr>` +
+    state.units.map(u =>
+      `<tr><td><b>${u.apt}</b></td><td>${u.floor}</td><td>${u.name}</td><td>${u.role}</td><td>${u.phone || '-'}</td>
+      <td><input type="number" min="0" step="10" value="${u.fee}" style="width:90px;text-align:center;padding:5px;" onchange="updateUnitFee('${u.apt}', this.value)" /></td>
+      <td><select style="padding:5px;" onchange="updateUnitStatus('${u.apt}', this.value)">
+        <option value="مسكونة" ${u.status === 'مسكونة' ? 'selected' : ''}>مسكونة</option>
+        <option value="مغلقة" ${u.status === 'مغلقة' ? 'selected' : ''}>مغلقة</option>
+        <option value="معفاة" ${u.fee === 0 ? 'selected' : ''}>معفاة</option>
+      </select></td></tr>`
+    ).join('');
+}
+
+initFormDefaults();
+updateBackupStatus();
+renderAll();
+</script>
+</body>
+</html>

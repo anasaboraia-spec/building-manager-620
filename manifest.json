@@ -1,0 +1,18 @@
+{
+  "name": "إدارة العمارة واتحاد الملاك",
+  "short_name": "إدارة العمارة",
+  "description": "تطبيق إدارة العمارة واتحاد الملاك - أوفلاين",
+  "start_url": "./building_manager_app-v3.html",
+  "display": "standalone",
+  "background_color": "#F3F6F8",
+  "theme_color": "#0F4C5C",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230F4C5C'/%3E%3Ctext x='96' y='124' font-size='96' text-anchor='middle' fill='white'%3E%F0%9F%8F%A2%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}
