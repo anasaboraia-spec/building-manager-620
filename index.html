@@ -1238,8 +1238,11 @@ function openUnitsList() {
 
 function openUnitDetail(apt) {
   activeDetailApt = String(apt);
-  showTab('unit_detail');
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  const sec = document.getElementById('unit_detail');
+  if (sec) sec.classList.add('active');
   renderUnitDetail();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function updateUnitRole(apt, val) {
@@ -1427,13 +1430,13 @@ function renderUnitsTable() {
   s.rows.forEach(r => rowMap[String(r.apt)] = r);
 
   tbl.innerHTML =
-    `<tr><th>الشقة</th><th>الدور</th><th>الساكن</th><th>الصفة</th><th>بيانات المالك (لو مستأجر)</th><th>الهاتف</th><th>واتساب</th><th>الشهرية</th><th>بداية الحساب</th><th>الحالة</th></tr>` +
+    `<tr><th>الشقة</th><th>الدور</th><th>الساكن</th><th>الصفة</th><th>بيانات المالك (لو مستأجر)</th><th>الهاتف</th><th>واتساب</th><th>الشهرية</th><th>بداية الحساب</th><th>السداد</th><th>الحالة</th></tr>` +
     state.units.map(u => {
       const sm = u.startMonthIdx || 0;
       const opts = MONTHS.map((m, idx) => `<option value="${idx}" ${sm === idx ? 'selected' : ''}>${m} 2026</option>`).join('');
       const isTenant = u.role === 'مستأجر';
       const r = rowMap[String(u.apt)] || { arrears: 0 };
-      const statusBadge = u.fee === 0
+      const payBadge = u.fee === 0
         ? '<span class="badge b-warn">معفى</span>'
         : (r.arrears > 0 ? `<span class="badge b-bad">متأخر ${fmt(r.arrears)}</span>` : '<span class="badge b-ok">مسدد</span>');
       const ownerCell = isTenant
@@ -1458,7 +1461,12 @@ function renderUnitsTable() {
         <td><button type="button" class="btn btn-success" style="padding:6px 10px;" onclick="sendWhatsAppToUnit('${u.apt}')" title="إرسال واتساب">💬</button></td>
         <td><input type="number" min="0" step="10" value="${u.fee}" style="width:80px;text-align:center;padding:6px;" onchange="updateUnitFee('${u.apt}', this.value)" /></td>
         <td><select style="padding:6px;" onchange="updateUnitStartMonth('${u.apt}', this.value)">${opts}</select></td>
-        <td>${statusBadge}</td>
+        <td>${payBadge}</td>
+        <td><select style="padding:6px;" onchange="updateUnitStatus('${u.apt}', this.value)">
+          <option value="مسكونة" ${u.status === 'مسكونة' ? 'selected' : ''}>مسكونة</option>
+          <option value="مغلقة" ${u.status === 'مغلقة' ? 'selected' : ''}>مغلقة</option>
+          <option value="معفاة" ${u.fee === 0 ? 'selected' : ''}>معفاة</option>
+        </select></td>
       </tr>`;
     }).join('');
 }
@@ -1539,22 +1547,7 @@ function renderAll() {
       ).join('')
     : `<tr><td style="padding:18px;color:var(--muted);">لا توجد مصروفات مسجلة حالياً</td></tr>`;
 
-  document.getElementById('unitsTable').innerHTML =
-    `<tr><th>الشقة</th><th>الدور</th><th>الساكن</th><th>الهاتف</th><th>واتساب</th><th>الشهرية</th><th>بداية الحساب</th><th>الحالة</th></tr>` +
-    state.units.map(u => {
-      const sm = u.startMonthIdx || 0;
-      const opts = MONTHS.map((m, idx) => `<option value="${idx}" ${sm === idx ? 'selected' : ''}>${m} 2026</option>`).join('');
-      return `<tr><td><b>${u.apt}</b></td><td>${u.floor}</td>
-      <td><input type="text" value="${u.name}" style="width:150px;padding:6px;text-align:right;" onchange="updateUnitName('${u.apt}', this.value)" /></td>
-      <td><input type="text" value="${u.phone || ''}" placeholder="رقم الهاتف" style="width:125px;padding:6px;text-align:center;" onchange="updateUnitPhone('${u.apt}', this.value)" /></td><td><button type="button" class="btn btn-success" style="padding:6px 10px;" onclick="sendWhatsAppToUnit('${u.apt}')" title="إرسال واتساب">💬</button></td>
-      <td><input type="number" min="0" step="10" value="${u.fee}" style="width:82px;text-align:center;padding:6px;" onchange="updateUnitFee('${u.apt}', this.value)" /></td>
-      <td><select style="padding:6px;" onchange="updateUnitStartMonth('${u.apt}', this.value)">${opts}</select></td>
-      <td><select style="padding:6px;" onchange="updateUnitStatus('${u.apt}', this.value)">
-        <option value="مسكونة" ${u.status === 'مسكونة' ? 'selected' : ''}>مسكونة</option>
-        <option value="مغلقة" ${u.status === 'مغلقة' ? 'selected' : ''}>مغلقة</option>
-        <option value="معفاة" ${u.fee === 0 ? 'selected' : ''}>معفاة</option>
-      </select></td></tr>`;
-    }).join('');
+  renderUnitsTable();
 }
 
 initFormDefaults();
