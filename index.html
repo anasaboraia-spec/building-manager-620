@@ -1,72 +1,135 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#0F4C5C">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="إدارة العمارة">
 
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>إدارة العمارة واتحاد الملاك — v3</title>
 <style>
   :root {
-    --primary: #0F4C5C;
-    --primary-light: #1B6B7D;
-    --accent: #E36414;
-    --bg: #F3F6F8;
-    --card: #FFFFFF;
-    --text: #1A2B34;
-    --muted: #64748B;
-    --border: #E2E8F0;
-    --success: #16A34A;
-    --success-bg: #DCFCE7;
-    --danger: #DC2626;
-    --danger-bg: #FEE2E2;
-    --warn: #D97706;
-    --warn-bg: #FEF3C7;
+    --bg: #EEF3FA;
+    --card: #F6F9FE;
+    --ink: #1C2B45;
+    --muted: #6B7C96;
+    --blue: #2F6FED;
+    --blue-dark: #1E54C7;
+    --green: #16A34A;
+    --red: #EF4444;
+    --amber: #D97706;
+    --shadow-out: 8px 8px 18px rgba(163, 182, 212, 0.45), -8px -8px 18px rgba(255, 255, 255, 0.95);
+    --shadow-in: inset 3px 3px 7px rgba(163, 182, 212, 0.35), inset -3px -3px 7px rgba(255, 255, 255, 0.9);
   }
   * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 48px; }
-  header {
-    background: linear-gradient(135deg, var(--primary), #1B4965);
-    color: #fff; padding: 14px 18px; position: sticky; top: 0; z-index: 50;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.12);
-    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  body {
+    margin: 0;
+    background: linear-gradient(180deg, #EAF0F9 0%, #F4F7FC 55%, #EBF0F8 100%);
+    color: var(--ink);
+    padding-bottom: 92px;
   }
-  header h1 { margin: 0; font-size: 19px; font-weight: 800; }
-  header .sub { font-size: 12px; opacity: 0.88; margin-top: 2px; }
-  .nav-bar {
-    background: #fff; border-bottom: 1px solid var(--border);
-    padding: 8px 14px; display: flex; gap: 8px; overflow-x: auto;
-    position: sticky; top: 64px; z-index: 40;
+  .app-top {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 14px 16px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
   }
-  .nav-btn {
-    border: 1px solid var(--border); background: #F8FAFC; color: var(--text);
-    padding: 8px 13px; border-radius: 10px; cursor: pointer; font-weight: 700;
-    font-size: 13px; white-space: nowrap; transition: 0.15s;
+  .brand-chip {
+    width: 48px; height: 48px; border-radius: 16px;
+    background: var(--card); box-shadow: var(--shadow-out);
+    display: grid; place-items: center; font-size: 24px;
   }
-  .nav-btn:hover { background: #EBF3F5; }
-  .nav-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-  main { max-width: 1240px; margin: 16px auto; padding: 0 14px; }
+  .greet-box { text-align: right; }
+  .greet-box .hello { font-size: 20px; font-weight: 800; color: var(--ink); line-height: 1.2; }
+  .greet-box .role { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+  .top-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill-btn {
+    border: none; border-radius: 14px; padding: 8px 12px; font-size: 12px; font-weight: 700;
+    background: var(--card); color: var(--ink); box-shadow: var(--shadow-out); cursor: pointer;
+  }
+  .pill-btn.danger { color: #B91C1C; }
+  .date-bar {
+    max-width: 980px; margin: 8px auto 10px; padding: 0 16px;
+  }
+  .date-card {
+    background: var(--card); border-radius: 20px; padding: 11px 16px;
+    box-shadow: var(--shadow-out); display: flex; align-items: center; justify-content: center; gap: 10px;
+    font-weight: 700; font-size: 14px; color: var(--ink);
+  }
+  .seg-wrap {
+    max-width: 980px; margin: 0 auto 12px; padding: 0 16px;
+  }
+  .seg-box {
+    background: #E5ECF6; border-radius: 22px; padding: 5px;
+    box-shadow: var(--shadow-in); display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  }
+  .seg-btn {
+    border: none; border-radius: 18px; padding: 10px; font-weight: 800; font-size: 14px;
+    background: transparent; color: var(--muted); cursor: pointer; transition: 0.2s;
+  }
+  .seg-btn.active {
+    background: linear-gradient(135deg, #4B83F5, #255AD6); color: #fff;
+    box-shadow: 0 6px 14px rgba(37, 90, 214, 0.35);
+  }
+  .period-title {
+    text-align: center; font-size: 17px; font-weight: 800; color: var(--ink); margin: 6px 0 12px;
+  }
+  main { max-width: 980px; margin: 0 auto; padding: 0 16px; }
   .tab { display: none; }
   .tab.active { display: block; }
   .kpi-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 16px;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px;
   }
+  @media (min-width: 720px) { .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .kpi {
-    background: var(--card); border-radius: 14px; padding: 14px;
-    border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    background: var(--card); border-radius: 24px; padding: 14px;
+    box-shadow: var(--shadow-out); display: flex; align-items: center; gap: 12px;
   }
+  .icon-3d {
+    width: 50px; height: 50px; border-radius: 16px; flex-shrink: 0;
+    display: grid; place-items: center; font-size: 24px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 6px 12px rgba(15, 23, 42, 0.08);
+  }
+  .ic-green { background: linear-gradient(145deg, #DCFCE7, #BBF7D0); }
+  .ic-red { background: linear-gradient(145deg, #FEE2E2, #FECACA); }
+  .ic-blue { background: linear-gradient(145deg, #DBEAFE, #BFDBFE); }
+  .ic-amber { background: linear-gradient(145deg, #FEF3C7, #FDE68A); }
+  .ic-purple { background: linear-gradient(145deg, #EDE9FE, #DDD6FE); }
+  .kpi-meta { flex: 1; min-width: 0; text-align: right; }
   .kpi .label { font-size: 12px; color: var(--muted); font-weight: 700; }
-  .kpi .val { font-size: 21px; font-weight: 800; margin-top: 5px; color: var(--primary); }
-  .kpi.success .val { color: var(--success); }
-  .kpi.danger .val { color: var(--danger); }
-  .kpi.warn .val { color: var(--warn); }
+  .kpi .val { font-size: 20px; font-weight: 900; margin-top: 2px; }
+  .kpi .unit { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .kpi.success .val { color: var(--green); }
+  .kpi.danger .val { color: var(--red); }
+  .kpi.warn .val { color: var(--blue-dark); }
+  .kpi.amber .val { color: var(--amber); }
+
+  .sec-heading { font-size: 16px; font-weight: 800; color: var(--ink); margin: 14px 2px 10px; }
+  .quick-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px;
+  }
+  .q-tile {
+    background: var(--card); border: none; border-radius: 22px; padding: 13px 14px;
+    box-shadow: var(--shadow-out); display: flex; align-items: center; gap: 11px;
+    cursor: pointer; text-align: right; color: var(--ink); font-weight: 800; font-size: 14px;
+  }
+  .q-tile:active { box-shadow: var(--shadow-in); }
+  .mini-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;
+  }
   .card {
-    background: var(--card); border-radius: 14px; padding: 16px;
-    border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04); margin-bottom: 14px;
+    background: var(--card); border-radius: 24px; padding: 16px;
+    box-shadow: var(--shadow-out); margin-bottom: 14px;
   }
   .card h2 {
-    margin: 0 0 12px; font-size: 16px; color: var(--primary);
+    margin: 0 0 12px; font-size: 16px; color: var(--ink);
     display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
   }
   .form-grid {
@@ -74,71 +137,72 @@
   }
   label.fld { display: flex; flex-direction: column; font-size: 12px; font-weight: 700; color: var(--muted); gap: 4px; }
   input, select {
-    padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px;
-    font-size: 14px; background: #FFFDF7; color: var(--text); outline: none;
+    padding: 10px 12px; border: none; border-radius: 14px;
+    font-size: 14px; background: #E9EFF8; color: var(--ink); outline: none; box-shadow: var(--shadow-in);
   }
-  input:focus, select:focus { border-color: var(--primary); background: #fff; }
   .btn {
-    padding: 9px 14px; border: none; border-radius: 9px; font-weight: 700;
-    cursor: pointer; font-size: 13px; transition: 0.15s;
+    padding: 10px 14px; border: none; border-radius: 15px; font-weight: 800;
+    cursor: pointer; font-size: 13px; box-shadow: var(--shadow-out);
   }
-  .btn-primary { background: var(--primary); color: #fff; }
-  .btn-primary:hover { background: var(--primary-light); }
-  .btn-accent { background: var(--accent); color: #fff; }
-  .btn-success { background: var(--success); color: #fff; }
-  .btn-danger { background: var(--danger); color: #fff; padding: 5px 10px; font-size: 12px; }
-  .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
-  .table-wrap { overflow-x: auto; }
+  .btn-primary { background: linear-gradient(135deg, #4B83F5, #255AD6); color: #fff; }
+  .btn-accent { background: linear-gradient(135deg, #F59E0B, #D97706); color: #fff; }
+  .btn-success { background: linear-gradient(135deg, #22C55E, #16A34A); color: #fff; }
+  .btn-danger { background: linear-gradient(135deg, #F87171, #DC2626); color: #fff; padding: 6px 11px; font-size: 12px; }
+  .btn-outline { background: var(--card); color: var(--ink); }
+  .table-wrap { overflow-x: auto; border-radius: 16px; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { padding: 8px 7px; border-bottom: 1px solid var(--border); text-align: center; white-space: nowrap; }
-  th { background: var(--primary); color: #fff; font-weight: 700; position: sticky; top: 0; }
-  tr:nth-child(even) td { background: #F8FAFC; }
-  .badge {
-    display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
-  }
-  .b-ok { background: var(--success-bg); color: var(--success); }
-  .b-bad { background: var(--danger-bg); color: var(--danger); }
-  .b-warn { background: var(--warn-bg); color: var(--warn); }
+  th, td { padding: 9px 8px; border-bottom: 1px solid #DCE5F2; text-align: center; white-space: nowrap; }
+  th { background: #2F6FED; color: #fff; font-weight: 700; position: sticky; top: 0; }
+  tr:nth-child(even) td { background: rgba(255,255,255,0.55); }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .b-ok { background: #DCFCE7; color: #15803D; }
+  .b-bad { background: #FEE2E2; color: #B91C1C; }
+  .b-warn { background: #FEF3C7; color: #B45309; }
   .preview-box {
-    margin-top: 12px; padding: 12px; border-radius: 10px;
-    background: #F0F9FF; border: 1px solid #BAE6FD; font-size: 13px; color: #0C4A6E;
+    margin-top: 12px; padding: 12px; border-radius: 16px;
+    background: #E9F1FD; font-size: 13px; color: #1E3A8A; box-shadow: var(--shadow-in);
   }
   .month-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .m-pill {
-    background: #fff; border: 1px solid #7DD3FC; color: #0369A1;
-    padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 700;
-  }
-  .receipt-box {
-    max-width: 600px; margin: 0 auto; border: 2px solid var(--primary); border-radius: 12px; overflow: hidden; background: #fff;
-  }
-  .receipt-head {
-    background: var(--primary); color: #fff; text-align: center; padding: 14px;
-  }
+  .m-pill { background: #fff; color: #1E54C7; padding: 4px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; }
+  .receipt-box { max-width: 600px; margin: 0 auto; border-radius: 22px; overflow: hidden; background: #fff; box-shadow: var(--shadow-out); }
+  .receipt-head { background: linear-gradient(135deg, #4B83F5, #255AD6); color: #fff; text-align: center; padding: 16px; }
   .receipt-head h3 { margin: 0; font-size: 19px; }
   .receipt-body { padding: 16px; }
-  .r-row {
-    display: flex; justify-content: space-between; padding: 8px 10px; border-bottom: 1px solid #EEF2F6; font-size: 14px; gap: 12px;
-  }
-  .r-row strong { color: var(--primary); text-align: left; }
-  .r-months {
-    margin: 12px 0; padding: 10px; background: #F8FAFC; border: 1px solid var(--border); border-radius: 8px; font-size: 13px;
-  }
-  .r-sign {
-    display: flex; justify-content: space-between; padding: 26px 16px 8px; font-weight: 700; font-size: 13px;
-  }
+  .r-row { display: flex; justify-content: space-between; padding: 8px 10px; border-bottom: 1px solid #EEF2F6; font-size: 14px; gap: 12px; }
+  .r-row strong { color: #1E54C7; }
+  .r-months { margin: 12px 0; padding: 10px; background: #F4F7FC; border-radius: 12px; font-size: 13px; }
+  .r-sign { display: flex; justify-content: space-between; padding: 26px 16px 8px; font-weight: 700; font-size: 13px; }
   .banner {
-    background: #FFF8E6; border-bottom: 1px solid #F3E0A8; padding: 6px 16px;
-    font-size: 12px; color: #7A5A00; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+    max-width: 980px; margin: 0 auto 12px; padding: 8px 14px; border-radius: 16px;
+    background: #FFFBEB; color: #92400E; font-size: 12px; font-weight: 700;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    box-shadow: var(--shadow-in);
   }
+  .bottom-nav {
+    position: fixed; bottom: 10px; left: 12px; right: 12px; max-width: 960px; margin: 0 auto;
+    background: rgba(246, 249, 254, 0.96); backdrop-filter: blur(10px);
+    border-radius: 26px; padding: 8px 10px; box-shadow: var(--shadow-out);
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; z-index: 60;
+  }
+  .b-item {
+    border: none; background: transparent; border-radius: 18px; padding: 6px 4px;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    font-size: 11px; font-weight: 700; color: var(--muted); cursor: pointer;
+  }
+  .b-item.active {
+    background: linear-gradient(135deg, #4B83F5, #255AD6); color: #fff;
+    box-shadow: 0 6px 14px rgba(37, 90, 214, 0.3);
+  }
+  .b-item .bi { font-size: 18px; line-height: 1; }
   .toast {
-    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-    background: #1A2B34; color: #fff; padding: 10px 20px; border-radius: 10px;
+    position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%);
+    background: #1C2B45; color: #fff; padding: 10px 20px; border-radius: 14px;
     font-size: 13px; font-weight: 700; display: none; z-index: 999;
   }
   @media print {
-    header, .nav-bar, .banner, .no-print { display: none !important; }
+    .app-top, .date-bar, .seg-wrap, .banner, .bottom-nav, .no-print { display: none !important; }
     body { background: #fff; padding: 0; }
-    .card { border: none; box-shadow: none; padding: 0; }
+    .card { box-shadow: none; padding: 0; }
     .tab { display: none !important; }
     .tab.print-target { display: block !important; }
   }
@@ -146,47 +210,60 @@
 </head>
 <body>
 
-<header class="no-print">
-  <div>
-    <h1>🏢 إدارة العمارة واتحاد الملاك</h1>
-    <div class="sub">نسخة v3 أوفلاين 100% — وصل توريد + ترحيل سنوات + PDF</div>
+<div class="app-top no-print">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <div class="brand-chip">🏢</div>
+    <div class="greet-box">
+      <div class="hello">مرحباً Anas</div>
+      <div class="role">Owner · عقار ٦٢٠</div>
+    </div>
   </div>
-  <div style="display:flex; gap:6px; flex-wrap:wrap;">
-    <button class="btn btn-outline" onclick="exportBackup()">💾 نسخ احتياطي</button>
-    <button class="btn btn-outline" onclick="document.getElementById('importFile').click()">📂 استعادة</button>
-    <button class="btn btn-danger" onclick="clearAllMoney()">🗑️ تصفير الفلوس</button>
+  <div class="top-actions">
+    <button class="pill-btn" onclick="exportBackup()">💾 نسخ احتياطي</button>
+    <button class="pill-btn" onclick="document.getElementById('importFile').click()">📂 استعادة</button>
+    <button class="pill-btn danger" onclick="clearAllMoney()">🗑️ تصفير</button>
     <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
   </div>
-</header>
-
-<div class="banner no-print">
-  <span id="backupStatusText">🟢 التطبيق يعمل أوفلاين بالكامل — تم بدء الحسابات من الصفر (0 ج.م)</span>
-  <button class="btn btn-outline" style="padding:4px 10px; font-size:11px;" onclick="exportBackup()">حفظ نسخة احتياطية الآن</button>
 </div>
 
-<div class="nav-bar no-print">
-  <button class="nav-btn active" onclick="showTab('dashboard', this)">🏠 الرئيسية</button>
-  <button class="nav-btn" onclick="showTab('receipts', this)">🧾 وصل توريد / الإيصالات</button>
-  <button class="nav-btn" onclick="showTab('print_receipt', this)">🖨️ إيصال سداد (PDF / مشاركة)</button>
-  <button class="nav-btn" onclick="showTab('collection2026', this)">📅 تحصيل 2026</button>
-  <button class="nav-btn" onclick="showTab('collection2027', this)">📆 تحصيل 2027 (المرحل)</button>
-  <button class="nav-btn" onclick="showTab('arrears', this)">⚠️ المتأخرات (PDF / مشاركة)</button>
-  <button class="nav-btn" onclick="showTab('expenses', this)">💸 المصروفات</button>
-  <button class="nav-btn" onclick="showTab('units', this)">👥 الشهرية وبيانات الشقق</button>
+<div class="date-bar no-print">
+  <div class="date-card">📅 الأحد 27 ديسمبر 2026</div>
+</div>
+
+<div class="seg-wrap no-print">
+  <div class="seg-box">
+    <button id="segAnnual" class="seg-btn" onclick="setPeriodMode('annual')">سنوي</button>
+    <button id="segMonthly" class="seg-btn active" onclick="setPeriodMode('monthly')">شهري</button>
+  </div>
+  <div class="period-title" id="periodTitle">ديسمبر 2026</div>
+</div>
+
+<div class="banner no-print">
+  <span id="backupStatusText">🟢 أوفلاين 100% — جاهز للعمل</span>
+  <button class="pill-btn" onclick="exportBackup()">حفظ نسخة الآن</button>
 </div>
 
 <main>
   <!-- Dashboard -->
   <section id="dashboard" class="tab active">
     <div class="kpi-grid" id="kpiGrid"></div>
-    <div class="card">
-      <h2>⚡ إجراءات سريعة</h2>
-      <div style="display:flex; flex-wrap:wrap; gap:8px;">
-        <button class="btn btn-primary" onclick="goTab('receipts')">➕ وصل توريد جديد</button>
-        <button class="btn btn-accent" onclick="goTab('print_receipt')">🖨️ طباعة / PDF إيصال</button>
-        <button class="btn btn-outline" onclick="goTab('arrears')">⚠️ المتأخرات (PDF)</button>
-        <button class="btn btn-outline" onclick="goTab('units')">✏️ تعديل شهرية الشقق</button>
+    <div class="sec-heading">إجراءات سريعة</div>
+    <div class="quick-grid">
+      <button class="q-tile" onclick="goTab('receipts')"><span class="icon-3d ic-green">💰</span><span>تسجيل تحصيل</span></button>
+      <button class="q-tile" onclick="goTab('expenses')"><span class="icon-3d ic-red">📕</span><span>تسجيل مصروف</span></button>
+      <button class="q-tile" onclick="goTab('units')"><span class="icon-3d ic-blue">🏢</span><span>الشقق</span></button>
+      <button class="q-tile" onclick="goTab('units')"><span class="icon-3d ic-amber">🏙️</span><span>ضبط شهرية العمارة</span></button>
+    </div>
+    <div class="mini-grid">
+      <button class="q-tile" onclick="goTab('units')"><span class="icon-3d ic-blue">👥</span><span>السكان</span></button>
+      <div class="mini-grid" style="margin:0;gap:8px;">
+        <button class="q-tile" style="padding:10px;justify-content:center;" onclick="showToast('إشعارات السكان جاهزة ضمن التقارير')"><span class="icon-3d ic-amber" style="width:38px;height:38px;font-size:18px;">📣</span></button>
+        <button class="q-tile" style="padding:10px;justify-content:center;" onclick="goTab('print_receipt')"><span class="icon-3d ic-purple" style="width:38px;height:38px;font-size:18px;">🖨️</span></button>
       </div>
+    </div>
+    <button class="q-tile" style="width:100%;justify-content:center;margin-bottom:14px;" onclick="goTab('arrears')">
+      <span class="icon-3d ic-blue">📞</span><span>أرقام وخدمات تهمك / المتأخرات</span>
+    </button>
     </div>
     <div class="card">
       <h2>📊 أحدث وصولات التوريد</h2>
@@ -299,12 +376,19 @@
     </div>
   </section>
 </main>
+<nav class="bottom-nav no-print">
+  <button class="b-item active" data-tab="dashboard" onclick="showTab('dashboard', this)"><span class="bi">🏠</span><span>الرئيسية</span></button>
+  <button class="b-item" data-tab="collection2026" onclick="showTab('collection2026', this)"><span class="bi">📊</span><span>التقارير</span></button>
+  <button class="b-item" data-tab="receipts" onclick="showTab('receipts', this)"><span class="bi">🎙️</span><span>إدخال ذكي</span></button>
+  <button class="b-item" data-tab="arrears" onclick="showTab('arrears', this)"><span class="bi">⚠️</span><span>المتأخرات</span></button>
+  <button class="b-item" data-tab="units" onclick="showTab('units', this)"><span class="bi">•••</span><span>المزيد</span></button>
+</nav>
 
 <div id="toast" class="toast"></div>
 
 <script>
 const STORAGE_KEY = 'building_manager_app_v3';
-const DEFAULT_DATA = {"buildingName": "اتحاد ملاك العمارة", "baseYear": 2026, "openingBalance": 0, "units": [{"apt": "1", "floor": "0", "name": "مدام صفاء", "role": "مستأجر", "phone": "", "fee": 50.0, "status": "مسكونة", "notes": ""}, {"apt": "2", "floor": "0", "name": "صندوق الاسكان", "role": "مستأجر", "phone": "", "fee": 0.0, "status": "مغلقة", "notes": ""}, {"apt": "3", "floor": "0", "name": "مهندس نائل فكرى", "role": "مالك", "phone": "", "fee": 0.0, "status": "مغلقة", "notes": ""}, {"apt": "4", "floor": "0", "name": "عقيد شريف النجدى", "role": "مالك", "phone": "0 10 93532231", "fee": 50.0, "status": "مسكونة", "notes": ""}, {"apt": "11", "floor": "1", "name": "مهندس مهند", "role": "مالك", "phone": "0 12 23693738", "fee": 50.0, "status": "مسكونة", "notes": ""}, {"apt": "12", "floor": "1", "name": "الشيخ عبدالله رمضان", "role": "مستأجر", "phone": "01144388087", "fee": 50.0, "status": "مسكونة", "notes": ""}, {"apt": "13", "floor": "1", "name": "عميد صلاح حسن", "role": "مالك", "phone": "01150002233", "fee": 50.0, "status": "مسكونة", "notes": ""}, {"apt": "14", "floor": "1", "name": "عميد ثروت فريد", "role": "مالك", "phone": "1021800088", "fee": 50.0, "status": "مسكونة", "notes": ""}, {"apt": "21", "floor": "2", "name": "عميد نشأت عريضة", "role": "مالك", "phone": "01001815186", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "22", "floor": "2", "name": "عميد خالد", "role": "مستأجر", "phone": "01080834002", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "23", "floor": "2", "name": "دكتور محمد مصطفى", "role": "مستأجر", "phone": "01153960353", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "24", "floor": "2", "name": "عقيد اسلام ابراهيم", "role": "مالك", "phone": "01095006055", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "31", "floor": "3", "name": "عقيد معتز ابراهيم", "role": "مالك", "phone": "0100168857", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "32", "floor": "3", "name": "عميد عمرو عبدالمقصود", "role": "مالك", "phone": "01125228855", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "33", "floor": "3", "name": "عقيد محمد ابراهيم", "role": "مالك", "phone": "01006908788", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "34", "floor": "3", "name": "عميد شريف يونس", "role": "مالك", "phone": "01028507040", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "41", "floor": "4", "name": "عميد محمد المليجى", "role": "مالك", "phone": "01001116424", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "42", "floor": "4", "name": "مهندس حازم عبدالله توفيق", "role": "مالك", "phone": "01555849988", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "43", "floor": "4", "name": "أ سامح محمد", "role": "مستأجر", "phone": "01004123078", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "44", "floor": "4", "name": "عميد محمد سليمان", "role": "مالك", "phone": "01005108370", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "51", "floor": "5", "name": "مقدم امير سعد", "role": "مالك", "phone": "01006225452", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "52", "floor": "5", "name": "أ محمود رجب", "role": "مستأجر", "phone": "01120078507", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "53", "floor": "5", "name": "مهندس عبدالمنعم عبدالجليل", "role": "مالك", "phone": "966561481029", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "54", "floor": "5", "name": "مهندس محمد يوسف", "role": "مالك", "phone": "01112340609", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "61", "floor": "6", "name": "مقدم احمد عبدالحميد", "role": "مالك", "phone": "0100 208 3022", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "62", "floor": "6", "name": "مقدم انس احمد رزق", "role": "مالك", "phone": "01001316485", "fee": 0.0, "status": "مغلقة", "notes": ""}, {"apt": "63", "floor": "6", "name": "مهندس ممدوح عزب", "role": "مستأجر", "phone": "0 10 02552789", "fee": 100.0, "status": "مسكونة", "notes": ""}, {"apt": "64", "floor": "6", "name": "مهندس جمال عطالله", "role": "مستأجر", "phone": "0 122 392 5265", "fee": 100.0, "status": "مسكونة", "notes": ""}], "receipts": [], "expenses": []};
+const DEFAULT_DATA = {"buildingName": "اتحاد ملاك العمارة", "baseYear": 2026, "openingBalance": 0, "units": [{"apt": "1", "floor": "0", "name": "مدام صفاء", "role": "مستأجر", "phone": "", "fee": 50.0, "status": "مسكونة", "notes": "", "startMonthIdx": 0}, {"apt": "2", "floor": "0", "name": "صندوق الاسكان", "role": "مستأجر", "phone": "", "fee": 0.0, "status": "مغلقة", "notes": "", "startMonthIdx": 0}, {"apt": "3", "floor": "0", "name": "مهندس نائل فكرى", "role": "مالك", "phone": "", "fee": 0.0, "status": "مغلقة", "notes": "", "startMonthIdx": 0}, {"apt": "4", "floor": "0", "name": "عقيد شريف النجدى", "role": "مالك", "phone": "0 10 93532231", "fee": 50.0, "status": "مسكونة", "notes": "", "startMonthIdx": 0}, {"apt": "11", "floor": "1", "name": "مهندس مهند", "role": "مالك", "phone": "0 12 23693738", "fee": 50.0, "status": "مسكونة", "notes": "", "startMonthIdx": 0}, {"apt": "12", "floor": "1", "name": "الشيخ عبدالله رمضان", "role": "مستأجر", "phone": "01144388087", "fee": 50.0, "status": "مسكونة", "notes": "", "startMonthIdx": 0}, {"apt": "13", "floor": "1", "name": "عميد صلاح حسن", "role": "مالك", "phone": "01150002233", "fee": 50.0, "status": "مسكونة", "notes": "", "startMonthIdx": 0}, {"apt": "14", "floor": "1", "name": "عميد ثروت فريد", "role": "مالك", "phone": "1021800088", "fee": 50.0, "status": "مسكونة", "notes": "", "startMonthIdx": 0}, {"apt": "21", "floor": "2", "name": "عميد نشأت عريضة", "role": "مالك", "phone": "01001815186", "fee": 100.0, "status": "مسكونة", "notes": "", "startMonthIdx": 0}, {"apt": "22", "floor": "2", "name": "عميد خالد", "role": "مستأجر", "phone": "01080834002", "fee": 100.0, "status": "مسكونة", "notes": "", "startMonthIdx": 0}, {"apt": "23", "floor": "2", "name": "دكتور محمد مصطفى", "role": "مستأجر", "phone": "01153960353", "fee": 100.0, "status": "مسكونة", "notes": "", "startMonthIdx": 0}, {"apt": "24", "floor": "2", "name": "عقيد اسلام ابراهيم", "role": "مالك", "phone": "01095006055", "fee": 100.0, "status": "مسكونة", "notes": "", "startMonthIdx": 0}, {"apt": "31", "floor": "3", "name": "عقيد معتز ابراهيم", "role": "مالك", "phone": "0100168857", "fee": 100.0, "status": "مسكونة", "notes": "", "startMonthIdx": 0}, {"apt": "32", "floor": "3", "name": "عميد عمرو عبدالمقصود", "role": "مالك", "phone": "01125228855", "fee": 100.0, "status": "مسكونة", "notes": "", "startMonthIdx": 0}, {"apt": "33", "floor": "3", "name": "عقيد محمد ابراهيم", "role": "مالك", "phone": "01006908788", "fee": 100.0, "status": "مسكونة", "notes": "", "startMonthIdx": 0}, {"apt": "34", "floor": "3", "name": "عميد شريف يونس", "role": "مالك", "phone": "01028507040", "fee": 100.0, "status": "مسكونة", "notes": "", "startMonthIdx": 0}, {"apt": "41", "floor": "4", "name": "عميد محمد المليجى", "role": "مالك", "phone": "01001116424", "fee": 100.0, "status": "مسكونة", "notes": "", "startMonthIdx": 0}, {"apt": "42", "floor": "4", "name": "مهندس حازم عبدالله توفيق", "role": "مالك", "phone": "01555849988", "fee": 100.0, "status": "مسكونة", "notes": "", "startMonthIdx": 0}, {"apt": "43", "floor": "4", "name": "أ سامح محمد", "role": "مستأجر", "phone": "01004123078", "fee": 100.0, "status": "مسكونة", "notes": "", "startMonthIdx": 0}, {"apt": "44", "floor": "4", "name": "عميد محمد سليمان", "role": "مالك", "phone": "01005108370", "fee": 100.0, "status": "مسكونة", "notes": "", "startMonthIdx": 0}, {"apt": "51", "floor": "5", "name": "مقدم امير سعد", "role": "مالك", "phone": "01006225452", "fee": 100.0, "status": "مسكونة", "notes": "", "startMonthIdx": 0}, {"apt": "52", "floor": "5", "name": "أ محمود رجب", "role": "مستأجر", "phone": "01120078507", "fee": 100.0, "status": "مسكونة", "notes": "", "startMonthIdx": 0}, {"apt": "53", "floor": "5", "name": "مهندس عبدالمنعم عبدالجليل", "role": "مالك", "phone": "966561481029", "fee": 100.0, "status": "مسكونة", "notes": "", "startMonthIdx": 0}, {"apt": "54", "floor": "5", "name": "مهندس محمد يوسف", "role": "مالك", "phone": "01112340609", "fee": 100.0, "status": "مسكونة", "notes": "", "startMonthIdx": 0}, {"apt": "61", "floor": "6", "name": "مقدم احمد عبدالحميد", "role": "مالك", "phone": "0100 208 3022", "fee": 100.0, "status": "مسكونة", "notes": "", "startMonthIdx": 0}, {"apt": "62", "floor": "6", "name": "مقدم انس احمد رزق", "role": "مالك", "phone": "01001316485", "fee": 0.0, "status": "مغلقة", "notes": "", "startMonthIdx": 0}, {"apt": "63", "floor": "6", "name": "مهندس ممدوح عزب", "role": "مستأجر", "phone": "0 10 02552789", "fee": 100.0, "status": "مسكونة", "notes": "", "startMonthIdx": 0}, {"apt": "64", "floor": "6", "name": "مهندس جمال عطالله", "role": "مستأجر", "phone": "0 122 392 5265", "fee": 100.0, "status": "مسكونة", "notes": "", "startMonthIdx": 0}], "receipts": [], "expenses": []};
 const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 
 let state = loadState();
@@ -329,7 +413,8 @@ function showToast(msg) {
 
 function showTab(id, btn) {
   document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
-  document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn, .b-item').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.b-item[data-tab="' + id + '"]').forEach(el => el.classList.add('active'));
   document.getElementById(id).classList.add('active');
   if (btn) btn.classList.add('active');
   renderAll();
@@ -384,26 +469,38 @@ function updateUnitStatus(apt, val) {
   showToast(`تم تحديث حالة شقة ${apt} ✅`);
 }
 
-function calcWaterfall(fee, totalPaid) {
+function updateUnitStartMonth(apt, val) {
+  const u = state.units.find(x => String(x.apt) === String(apt));
+  if (!u) return;
+  const idx = Math.min(11, Math.max(0, Number(val || 0)));
+  u.startMonthIdx = idx;
+  saveState();
+  initFormDefaults();
+  renderAll();
+  showToast(`تم ضبط بداية شهرية شقة ${apt} من ${MONTHS[idx]} 2026 ✅`);
+}
+
+function calcWaterfall(fee, totalPaid, startMonthIdx = 0) {
+  const startIdx = Math.min(11, Math.max(0, Number(startMonthIdx || 0)));
   let rem = totalPaid;
-  const m2026 = [];
-  const m2027 = [];
+  const m2026 = Array(12).fill(0);
+  const m2027 = Array(12).fill(0);
+  const dueMonths2026 = fee > 0 ? (12 - startIdx) : 0;
+  const due2026 = fee * dueMonths2026;
+
   if (fee > 0) {
-    for (let i = 0; i < 12; i++) {
+    for (let i = startIdx; i < 12; i++) {
       const pay = Math.min(fee, rem);
-      m2026.push(pay);
+      m2026[i] = pay;
       rem -= pay;
     }
     for (let i = 0; i < 12; i++) {
       const pay = Math.min(fee, rem);
-      m2027.push(pay);
+      m2027[i] = pay;
       rem -= pay;
     }
-  } else {
-    for (let i = 0; i < 12; i++) { m2026.push(0); m2027.push(0); }
   }
   const paid2026 = m2026.reduce((a,b) => a+b, 0);
-  const due2026 = fee * 12;
   const arrears = fee > 0 ? Math.max(0, due2026 - paid2026) : 0;
   const rollover2027 = fee > 0 ? Math.max(0, totalPaid - paid2026) : 0;
   const rollover2028 = fee > 0 ? Math.max(0, rem) : 0;
@@ -414,22 +511,22 @@ function calcWaterfall(fee, totalPaid) {
     else if (paid2026 > 0) status = 'مسدد جزئياً';
     else status = 'متأخر';
   }
-  return { m2026, paid2026, due2026, arrears, rollover2027, m2027, rollover2028, status };
+  return { startMonthIdx: startIdx, dueMonths2026, m2026, paid2026, due2026, arrears, rollover2027, m2027, rollover2028, status };
 }
 
-function describeCoveredMonths(fee, amount, startPaidBefore = 0) {
+function describeCoveredMonths(fee, amount, startPaidBefore = 0, startMonthIdx = 0) {
   if (fee <= 0) return { label: 'شقة معفاة من الدفع', pills: [] };
   if (amount <= 0) return { label: 'أدخل المبلغ لتوضيح الشهور المغطاة', pills: [] };
-  const totalAfter = startPaidBefore + amount;
-  const startMonthIdx = Math.floor(startPaidBefore / fee);
+  const baseIdx = Math.min(11, Math.max(0, Number(startMonthIdx || 0)));
   let rem = amount;
   let currPaid = startPaidBefore;
   const pills = [];
   let guard = 0;
   while (rem > 0 && guard < 60) {
-    const mIdx = Math.floor(currPaid / fee);
-    const year = 2026 + Math.floor(mIdx / 12);
-    const mName = MONTHS[mIdx % 12];
+    const offsetIdx = Math.floor(currPaid / fee);
+    const totalMonthIdx = baseIdx + offsetIdx;
+    const year = 2026 + Math.floor(totalMonthIdx / 12);
+    const mName = MONTHS[totalMonthIdx % 12];
     const usedInMonth = currPaid % fee;
     const needed = fee - usedInMonth;
     const take = Math.min(rem, needed);
@@ -440,7 +537,7 @@ function describeCoveredMonths(fee, amount, startPaidBefore = 0) {
     guard++;
   }
   const countStr = (amount / fee).toFixed(1).replace(/\.0$/, '');
-  return { label: `المبلغ يغطي ${countStr} شهر:`, pills };
+  return { label: `المبلغ يغطي ${countStr} شهر (يبدأ من ${MONTHS[baseIdx]} 2026):`, pills };
 }
 
 function getSummary() {
@@ -452,7 +549,7 @@ function getSummary() {
   const rows = state.units.map(u => {
     const paid = paidByApt[u.apt] || 0;
     totalCollected += paid;
-    const wf = calcWaterfall(u.fee, paid);
+    const wf = calcWaterfall(u.fee, paid, u.startMonthIdx || 0);
     if (u.fee > 0) {
       activeUnits++;
       totalArrears += wf.arrears;
@@ -473,7 +570,7 @@ function previewAptInfo() {
   const prevPaid = state.receipts
     .filter(r => String(r.apt) === String(apt))
     .reduce((a,b) => a + Number(b.amount || 0), 0);
-  const cov = describeCoveredMonths(u.fee, amt, prevPaid);
+  const cov = describeCoveredMonths(u.fee, amt, prevPaid, u.startMonthIdx || 0);
   let pillsHtml = cov.pills.length
     ? `<div class="month-pills">${cov.pills.map(p => `<span class="m-pill">${p}</span>`).join('')}</div>`
     : '';
@@ -494,7 +591,7 @@ function addReceipt(e) {
   const prevPaid = state.receipts
     .filter(r => String(r.apt) === String(apt))
     .reduce((a,b) => a + Number(b.amount || 0), 0);
-  const cov = describeCoveredMonths(u.fee, amount, prevPaid);
+  const cov = describeCoveredMonths(u.fee, amount, prevPaid, u.startMonthIdx || 0);
   state.receipts.unshift({ no, date, apt, amount, method, notes, monthsList: cov.pills });
   saveState();
   e.target.reset();
@@ -677,16 +774,24 @@ function renderReceiptCard() {
     </div>`;
 }
 
+
+let periodMode = 'monthly';
+function setPeriodMode(mode) {
+  periodMode = mode;
+  document.getElementById('segMonthly').classList.toggle('active', mode === 'monthly');
+  document.getElementById('segAnnual').classList.toggle('active', mode === 'annual');
+  document.getElementById('periodTitle').textContent = mode === 'monthly' ? 'ديسمبر 2026' : 'السنة المالية 2026';
+  renderAll();
+}
+
 function renderAll() {
   const s = getSummary();
 
   document.getElementById('kpiGrid').innerHTML = `
-    <div class="kpi success"><div class="label">إجمالي التحصيل</div><div class="val">${fmt(s.totalCollected)}</div></div>
-    <div class="kpi warn"><div class="label">إجمالي المصروفات</div><div class="val">${fmt(s.totalExpenses)}</div></div>
-    <div class="kpi"><div class="label">صافي رصيد الصندوق</div><div class="val">${fmt(s.balance)}</div></div>
-    <div class="kpi danger"><div class="label">إجمالي المتأخرات</div><div class="val">${fmt(s.totalArrears)}</div></div>
-    <div class="kpi success"><div class="label">شقق مسددة بالكامل</div><div class="val">${s.paidUnits} / ${s.activeUnits}</div></div>
-    <div class="kpi danger"><div class="label">شقق عليها متأخرات</div><div class="val">${s.arrearsUnits}</div></div>
+    <div class="kpi success"><div class="icon-3d ic-green">🪙</div><div class="kpi-meta"><div class="label">الإيرادات</div><div class="val">${Number(s.totalCollected||0).toLocaleString('ar-EG')}</div><div class="unit">جنيه</div></div></div>
+    <div class="kpi danger"><div class="icon-3d ic-red">📕</div><div class="kpi-meta"><div class="label">المصروفات</div><div class="val">${Number(s.totalExpenses||0).toLocaleString('ar-EG')}</div><div class="unit">جنيه</div></div></div>
+    <div class="kpi warn"><div class="icon-3d ic-blue">🥧</div><div class="kpi-meta"><div class="label">رصيد الصندوق</div><div class="val">${Number(s.balance||0).toLocaleString('ar-EG')}</div><div class="unit">جنيه</div></div></div>
+    <div class="kpi amber"><div class="icon-3d ic-amber">⏰</div><div class="kpi-meta"><div class="label">المتأخرات</div><div class="val">${s.arrearsUnits} شقة</div><div class="unit">${Number(s.totalArrears||0).toLocaleString('ar-EG')} جنيه</div></div></div>
   `;
 
   document.getElementById('recentReceiptsTable').innerHTML = state.receipts.length
@@ -722,7 +827,7 @@ function renderAll() {
     s.rows.map(r => {
       const bCls = r.status === 'مسدد بالكامل' ? 'b-ok' : (r.status === 'متأخر' ? 'b-bad' : 'b-warn');
       return `<tr><td><b>${r.apt}</b></td><td>${r.name}</td><td>${r.fee}</td><td><b>${r.totalPaid}</b></td>` +
-        r.m2026.map(v => `<td>${v}</td>`).join('') +
+        r.m2026.map((v, idx) => idx < (r.startMonthIdx||0) ? `<td style="color:#94A3B8;background:#F1F5F9;">—</td>` : `<td>${v}</td>`).join('') +
         `<td>${r.arrears}</td><td>${r.rollover2027}</td><td><span class="badge ${bCls}">${r.status}</span></td></tr>`;
     }).join('');
 
@@ -768,5 +873,36 @@ initFormDefaults();
 updateBackupStatus();
 renderAll();
 </script>
+
+<div id="installBar" style="display:none;position:fixed;bottom:14px;left:14px;right:14px;background:#0F4C5C;color:#fff;padding:12px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,0.22);z-index:999;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+  <div style="font-size:13px;font-weight:700;">📲 ثبّت «إدارة العمارة» كأيقونة على الشاشة الرئيسية</div>
+  <div style="display:flex;gap:8px;">
+    <button id="btnInstallApp" style="background:#E36414;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-weight:800;cursor:pointer;">تثبيت التطبيق</button>
+    <button onclick="document.getElementById('installBar').style.display='none'" style="background:transparent;color:#fff;border:1px solid rgba(255,255,255,0.4);padding:8px 10px;border-radius:8px;cursor:pointer;">إغلاق</button>
+  </div>
+</div>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const bar = document.getElementById('installBar');
+  if (bar) bar.style.display = 'flex';
+});
+document.addEventListener('click', async (e) => {
+  if (e.target && e.target.id === 'btnInstallApp' && deferredPrompt) {
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('installBar').style.display = 'none';
+  }
+});
+</script>
+
 </body>
 </html>
