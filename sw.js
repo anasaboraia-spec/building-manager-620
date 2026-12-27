@@ -1,4 +1,4 @@
-const CACHE_NAME = 'building-manager-v4-8-cache';
+const CACHE_NAME = 'building-manager-v4-9-cache';
 const ASSETS = ['./', './index.html', './manifest.json', './sw.js'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
