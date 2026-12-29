@@ -290,8 +290,15 @@
 .copy strong{display:block;color:#0F5E6B;font-size:1rem}
 .copy-links{display:flex;justify-content:center;gap:10px}.copy-links a{color:#0F5E6B;text-decoration:none;font-weight:700;background:#E2F2F3;border-radius:999px;padding:2px 14px}
 </style>
+<style>
+#splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:linear-gradient(20deg,#101733,#0a7560);transition:opacity .4s}
+#splash img{width:100%;max-width:520px;-webkit-mask-image:radial-gradient(closest-side,#000 82%,transparent);mask-image:radial-gradient(closest-side,#000 82%,transparent)}
+@media print{#splash{display:none}}
+</style>
 </head>
 <body>
+<div id="splash" class="no-print" aria-hidden="true"><img src="./splash.jpg" alt=""></div>
+<script>setTimeout(function(){var s=document.getElementById('splash');s.style.opacity=0;setTimeout(function(){s.remove()},450)},1400)</script>
 
 <div class="app-top no-print">
   <div style="display:flex;align-items:center;gap:10px;">
@@ -343,7 +350,7 @@
       <div>© 2026 جميع الحقوق محفوظة</div>
       <strong>أنس أحمد رزق</strong>
       <div class="copy-links"><a href="tel:01001316485">📞 01001316485</a><a href="https://wa.me/201001316485" target="_blank" rel="noopener">💬 واتساب</a></div>
-      <small>الإصدار 5.7</small>
+      <small>الإصدار 5.8</small>
     </footer>
   </section>
 
@@ -515,7 +522,7 @@
       <div>© 2026 جميع الحقوق محفوظة</div>
       <strong>أنس أحمد رزق</strong>
       <div class="copy-links"><a href="tel:01001316485">📞 01001316485</a><a href="https://wa.me/201001316485" target="_blank" rel="noopener">💬 واتساب</a></div>
-      <small>الإصدار 5.7</small>
+      <small>الإصدار 5.8</small>
     </footer>
 </section>
 
@@ -986,7 +993,7 @@ function drawReceipt(r) {
   box(0, -60, W, 530, 60, grad);
   g.fillStyle = 'rgba(255,255,255,0.07)';
   [[60, 40, 210], [1040, 420, 150]].forEach(([x, y, rad]) => { g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill(); });
-  const hasLogo = state.logo && logoImg.complete && logoImg.naturalWidth > 0;
+  const hasLogo = logoImg.complete && logoImg.naturalWidth > 0;
   const nx = hasLogo ? W - 190 : W - 60;
   if (hasLogo) { g.save(); box(W - 165, 60, 110, 110, 28, '#fff'); g.clip(); g.drawImage(logoImg, W - 165, 60, 110, 110); g.restore(); }
   text(state.buildingName, nx, 90, 46, '#fff', 'right', 800, hasLogo ? 570 : 700);
@@ -1068,9 +1075,9 @@ function updateBranding() {
   document.getElementById('setSub').value = sub;
   document.title = name;
   const box = document.getElementById('brandLogo');
-  const logo = String(state.logo || '');
-  if (logo.startsWith('data:image/')) {
-    if (logoImg.src !== logo) logoImg.src = logo;
+  const logo = String(state.logo || './icon-192.png');
+  if (logo.startsWith('data:image/') || logo === './icon-192.png') {
+    if (logoImg.getAttribute('src') !== logo) logoImg.src = logo;
     box.innerHTML = '';
     const im = document.createElement('img'); im.src = logo; im.alt = 'اللوجو';
     box.appendChild(im);
