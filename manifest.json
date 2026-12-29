@@ -1,17 +1,34 @@
 {
-  "name": "متابعة دروس الأولاد",
-  "short_name": "دروس الأولاد",
+  "name": "إدارة العمارة واتحاد الملاك",
+  "short_name": "عقار ٦٢٠",
+  "id": "./",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#f1f5f9",
-  "theme_color": "#1e40af",
+  "orientation": "portrait-primary",
+  "background_color": "#F3F6F6",
+  "theme_color": "#0F4C5C",
   "dir": "rtl",
   "lang": "ar",
   "icons": [
     {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
-  ]
+  ],
+  "description": "إدارة العمارة واتحاد الملاك: التحصيل والمصروفات والمتأخرات"
 }

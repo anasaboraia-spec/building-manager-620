@@ -237,6 +237,8 @@
   .report-btn { width:100%; margin-bottom:14px; }
   .late-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-top:1px solid #E4EDEE; font-size:14px; }
   .late-amt { color:var(--red); font-weight:800; margin-top:2px; }
+  .wa-mini { border:none; background:#16A34A; color:#fff; border-radius:10px; width:34px; height:34px; font-size:16px; cursor:pointer; vertical-align:middle; }
+  .brand-chip img { width:100%; height:100%; object-fit:cover; border-radius:inherit; }
   /* v5 look */
   :root { --bg:#F3F6F6; --card:#fff; --ink:#132A2F; --muted:#5F7378; --blue:#0F6E7C; --blue-dark:#0F4C5C;
     --shadow-out:0 1px 2px rgba(15,60,70,.06),0 6px 18px rgba(15,60,70,.07); --shadow-in:inset 0 0 0 1px #D8E3E4; }
@@ -257,6 +259,21 @@
   .bottom-nav { bottom:0; left:0; right:0; border-radius:20px 20px 0 0; padding-bottom:calc(8px + env(safe-area-inset-bottom)); }
   .toast { bottom:90px; }
   #installBar { bottom:90px !important; }
+  .app-top { max-width:none; justify-content:flex-start; padding:18px 18px 62px; background:linear-gradient(135deg,#16808F,#082F3A); border-radius:0 0 34px 34px; }
+  .greet-box .hello { color:#fff; font-size:20px; }
+  .greet-box .role { color:#BFE0E4; }
+  .brand-chip { width:56px; height:56px; border-radius:18px; background:#fff; overflow:hidden; }
+  .date-bar, .seg-wrap { position:relative; }
+  body .date-bar { margin-top:-52px; }
+  body .date-card { color:#fff; }
+  .seg-box { background:#fff; box-shadow:var(--shadow-out); }
+  body.inner .app-top { padding-bottom:18px; margin-bottom:14px; }
+  .kpi { border-radius:22px; }
+  .kpi.warn { background:linear-gradient(135deg,#0F6E7C,#0B3A46); box-shadow:0 14px 30px rgba(11,58,70,.28); padding:20px; }
+  .icon-3d { border-radius:14px; }
+  .ic-green { color:#15803D; } .ic-red { color:#B91C1C; } .ic-amber { color:#B45309; }
+  .card { border-radius:24px; }
+  .bottom-nav .bi { display:block; height:24px; }
   .app-top { padding-top:10px; }
   .greet-box .hello { font-size:17px; }
   .date-card { background:none; box-shadow:none; padding:0; color:var(--muted); font-size:13px; }
@@ -268,16 +285,20 @@
   .kpi.warn { text-align:center; }
   .kpi.warn .kpi-meta { text-align:center; }
   .kpi-grid .kpi.amber { grid-column:1/-1; }
+
+.copy{text-align:center;margin:18px 0 6px;padding:14px;border-top:1px solid #d5e3e6;color:#64808A;font-size:.8rem;line-height:1.9}
+.copy strong{display:block;color:#0F5E6B;font-size:1rem}
+.copy-links{display:flex;justify-content:center;gap:10px}.copy-links a{color:#0F5E6B;text-decoration:none;font-weight:700;background:#E2F2F3;border-radius:999px;padding:2px 14px}
 </style>
 </head>
 <body>
 
 <div class="app-top no-print">
   <div style="display:flex;align-items:center;gap:10px;">
-    <div class="brand-chip">🏢</div>
+    <div class="brand-chip" id="brandLogo" onclick="goTab('more')">🏢</div>
     <div class="greet-box">
-      <div class="hello">مرحباً Anas</div>
-      <div class="role">Owner · عقار ٦٢٠</div>
+      <div class="hello" id="brandName">اتحاد ملاك العمارة</div>
+      <div class="role" id="brandSub">مرحباً Anas · عقار ٦٢٠</div>
     </div>
   </div>
   <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
@@ -318,6 +339,12 @@
       <h2>📊 أحدث وصولات التوريد</h2>
       <div class="table-wrap"><table id="recentReceiptsTable"></table></div>
     </div>
+    <footer class="copy">
+      <div>© 2026 جميع الحقوق محفوظة</div>
+      <strong>أنس أحمد رزق</strong>
+      <div class="copy-links"><a href="tel:01001316485">📞 01001316485</a><a href="https://wa.me/201001316485" target="_blank" rel="noopener">💬 واتساب</a></div>
+      <small>الإصدار 5.7</small>
+    </footer>
   </section>
 
   <!-- Receipt Log / Supply Voucher -->
@@ -358,7 +385,7 @@
           <select id="pickReceipt" onchange="renderReceiptCard()"></select>
         </label>
         <button class="btn btn-accent" onclick="printSection('print_receipt')">🖨️ حفظ PDF / طباعة الإيصال</button>
-        <button class="btn btn-success" onclick="shareReceiptText()">📤 مشاركة / واتساب</button>
+        <button class="btn btn-success" onclick="shareReceiptImage(Number(document.getElementById('pickReceipt').value || 0))">📤 إرسال صورة الوصل</button>
       </div>
     </div>
     <div id="receiptCardContainer"></div>
@@ -464,7 +491,16 @@
     </div>
   </section>
 
-<section id="more" class="tab"><div class="quick-grid">
+<section id="more" class="tab">
+    <div class="card">
+      <h2>🎨 اسم ولوجو التطبيق</h2>
+      <div class="form-grid">
+        <label class="fld">اسم التطبيق / العمارة<input type="text" id="setName" onchange="saveBrand('buildingName', this.value)" /></label>
+        <label class="fld">السطر اللي تحت الاسم<input type="text" id="setSub" onchange="saveBrand('subtitle', this.value)" /></label>
+        <label class="fld">صورة اللوجو<input type="file" accept="image/*" onchange="pickLogo(event)" /></label>
+        <button type="button" class="btn btn-outline" onclick="removeLogo()">إرجاع اللوجو الأصلي</button>
+      </div>
+    </div><div class="quick-grid">
   <button class="q-tile" onclick="goTab('expenses')"><span class="icon-3d ic-blue">📕</span><span>المصروفات</span></button>
   <button class="q-tile" onclick="goTab('collection2026')"><span class="icon-3d ic-blue">📊</span><span>تقرير 2026</span></button>
   <button class="q-tile" onclick="goTab('collection2027')"><span class="icon-3d ic-blue">📆</span><span>تقرير 2027</span></button>
@@ -474,15 +510,22 @@
   <button class="q-tile" onclick="exportBackup()"><span class="icon-3d ic-blue">💾</span><span>نسخ احتياطي</span></button>
   <button class="q-tile" onclick="document.getElementById('importFile').click()"><span class="icon-3d ic-blue">📂</span><span>استعادة نسخة</span></button>
   <button class="q-tile" onclick="clearAllMoney()"><span class="icon-3d ic-blue">🗑️</span><span>تصفير الفلوس</span></button>
-</div></section>
+</div>
+    <footer class="copy">
+      <div>© 2026 جميع الحقوق محفوظة</div>
+      <strong>أنس أحمد رزق</strong>
+      <div class="copy-links"><a href="tel:01001316485">📞 01001316485</a><a href="https://wa.me/201001316485" target="_blank" rel="noopener">💬 واتساب</a></div>
+      <small>الإصدار 5.7</small>
+    </footer>
+</section>
 
 </main>
 <nav class="bottom-nav no-print">
-  <button class="b-item active" data-tab="dashboard" onclick="showTab('dashboard', this)"><span class="bi">🏠</span><span>الرئيسية</span></button>
-  <button class="b-item" data-tab="receipts" onclick="showTab('receipts', this)"><span class="bi">💰</span><span>التحصيل</span></button>
-  <button class="b-item" data-tab="arrears" onclick="showTab('arrears', this)"><span class="bi">⚠️</span><span>المتأخرات</span></button>
-  <button class="b-item" data-tab="units" onclick="showTab('units', this)"><span class="bi">🏢</span><span>الشقق</span></button>
-  <button class="b-item" data-tab="more" onclick="showTab('more', this)"><span class="bi">☰</span><span>المزيد</span></button>
+  <button class="b-item active" data-tab="dashboard" onclick="showTab('dashboard', this)"><span class="bi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span><span>الرئيسية</span></button>
+  <button class="b-item" data-tab="receipts" onclick="showTab('receipts', this)"><span class="bi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><circle cx="12" cy="12.5" r="3"/></svg></span><span>التحصيل</span></button>
+  <button class="b-item" data-tab="arrears" onclick="showTab('arrears', this)"><span class="bi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg></span><span>المتأخرات</span></button>
+  <button class="b-item" data-tab="units" onclick="showTab('units', this)"><span class="bi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-4h4v4"/></svg></span><span>الشقق</span></button>
+  <button class="b-item" data-tab="more" onclick="showTab('more', this)"><span class="bi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span>المزيد</span></button>
 </nav>
 
 <div id="toast" class="toast"></div>
@@ -505,6 +548,11 @@ function loadState() {
 function saveState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); return true; }
   catch (e) { alert('⚠️ مساحة التخزين امتلأت والبيانات لم تُحفظ. خذ نسخة احتياطية الآن واحذف بعض الصور.'); return false; }
+}
+
+function localDay() {
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
 
 function showToast(msg) {
@@ -538,7 +586,7 @@ function printSection(id) {
   const w = window.open('', '_blank');
   if (w) {
     w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${title}</title>
-      <style>body{font-family:Tahoma,Arial,sans-serif;padding:18px;color:#111}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #ccc;padding:6px;text-align:center}th{background:#255AD6;color:#fff}h2{margin-bottom:10px}</style>
+      <style>body{font-family:Tahoma,Arial,sans-serif;padding:18px;color:#111}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #ccc;padding:6px;text-align:center}th{background:#0F4C5C;color:#fff}h2{margin-bottom:10px}</style>
       </head><body>${clone.innerHTML}<script>setTimeout(()=>window.print(),250);<\/script></body></html>`);
     w.document.close();
   } else {
@@ -829,7 +877,7 @@ function addExpense(e) {
   currentExpPhotoData = '';
   saveState();
   e.target.reset();
-  document.getElementById('expDate').value = new Date().toISOString().slice(0,10);
+  document.getElementById('expDate').value = localDay();
   renderAll();
   showToast('تم إضافة المصروف ✅');
 }
@@ -842,7 +890,7 @@ function deleteExpense(idx) {
 }
 
 function exportBackup() {
-  const nowStr = new Date().toISOString().slice(0,10);
+  const nowStr = localDay();
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -887,8 +935,8 @@ function importBackup(e) {
 function initFormDefaults() {
   const nextNo = Math.max(1000, Number(state.lastRecNo || 0), ...state.receipts.map(r => parseInt(r.no, 10) || 0)) + 1;
   document.getElementById('recNo').value = nextNo;
-  document.getElementById('recDate').value = new Date().toISOString().slice(0,10);
-  document.getElementById('expDate').value = new Date().toISOString().slice(0,10);
+  document.getElementById('recDate').value = localDay();
+  document.getElementById('expDate').value = localDay();
   const aptSel = document.getElementById('recApt');
   const prevApt = aptSel.value;
   aptSel.innerHTML = state.units.map(u =>
@@ -916,8 +964,157 @@ ${exps.map(x => `  • ${x.category}: ${fmt(x.amount)}`).join('\n')}
   else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
 }
 
-function getCurrentReceiptShareText() {
-  const idx = Number(document.getElementById('pickReceipt').value || 0);
+function waBtnFor(i) {
+  return `<button type="button" class="wa-mini" onclick="sendReceiptDirect(${i})" title="إرسال الوصل للساكن">💬</button>`;
+}
+
+function drawReceipt(r) {
+  const u = getUnit(r.apt);
+  const ur = getSummary().rows.find(x => String(x.apt) === String(r.apt)) || { paid2026: 0, arrears: 0, rollover2027: 0 };
+  const W = 1080, pills = (r.monthsList && r.monthsList.length) ? r.monthsList : ['-'];
+  const pillRows = Math.ceil(pills.length / 3), monthsH = 110 + pillRows * 92;
+  const notesH = r.notes ? 90 : 0;
+  const H = 640 + 250 + monthsH + 30 + 200 + notesH + 310;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.direction = 'rtl'; g.textBaseline = 'middle';
+  const text = (t, x, y, size, color, align = 'right', weight = 400, max) => { g.font = `${weight} ${size}px system-ui, Tahoma, Arial, sans-serif`; g.fillStyle = color; g.textAlign = align; g.fillText(String(t), x, y, max); };
+  const box = (x, y, w, h, rad, fill) => { g.fillStyle = fill; g.beginPath(); g.moveTo(x + rad, y); g.arcTo(x + w, y, x + w, y + h, rad); g.arcTo(x + w, y + h, x, y + h, rad); g.arcTo(x, y + h, x, y, rad); g.arcTo(x, y, x + w, y, rad); g.fill(); };
+
+  g.fillStyle = '#EDF3F4'; g.fillRect(0, 0, W, H);
+  const grad = g.createLinearGradient(W, 0, 0, 470); grad.addColorStop(0, '#16808F'); grad.addColorStop(1, '#082F3A');
+  box(0, -60, W, 530, 60, grad);
+  g.fillStyle = 'rgba(255,255,255,0.07)';
+  [[60, 40, 210], [1040, 420, 150]].forEach(([x, y, rad]) => { g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill(); });
+  const hasLogo = state.logo && logoImg.complete && logoImg.naturalWidth > 0;
+  const nx = hasLogo ? W - 190 : W - 60;
+  if (hasLogo) { g.save(); box(W - 165, 60, 110, 110, 28, '#fff'); g.clip(); g.drawImage(logoImg, W - 165, 60, 110, 110); g.restore(); }
+  text(state.buildingName, nx, 90, 46, '#fff', 'right', 800, hasLogo ? 570 : 700);
+  text('إيصال سداد', nx, 155, 32, '#BFE0E4');
+  box(60, 65, 210, 70, 35, 'rgba(255,255,255,0.16)');
+  text('وصل ' + r.no, 165, 101, 34, '#fff', 'center', 700, 190);
+  text('المبلغ المدفوع', W / 2, 250, 34, '#BFE0E4', 'center');
+  text(fmt(r.amount), W / 2, 340, 104, '#fff', 'center', 800, W - 160);
+  box(W / 2 - 130, 428, 260, 4, 2, '#FFC24B');
+
+  let y = 510;
+  box(50, y, W - 100, 330, 40, '#fff');
+  text(u.name, W - 100, y + 70, 48, '#0B2B33', 'right', 800, W - 200);
+  text(`شقة ${u.apt}  ·  الدور ${u.floor}`, W - 100, y + 135, 32, '#64808A');
+  g.fillStyle = '#E6EEF0'; g.fillRect(100, y + 180, W - 200, 2);
+  [['التاريخ', r.date], ['طريقة الدفع', r.method], ['الشهرية', fmt(u.fee)]].forEach(([l, v], i) => {
+    const x = W - 100 - i * 310;
+    text(l, x, y + 225, 28, '#8AA0A8');
+    text(v, x, y + 278, 34, '#0B2B33', 'right', 700, 280);
+  });
+
+  y += 360;
+  box(50, y, W - 100, monthsH, 40, '#fff');
+  text('الشهور المغطاة', W - 100, y + 62, 36, '#0B2B33', 'right', 800);
+  pills.forEach((m, i) => {
+    const w = 280, x = W - 90 - w - (i % 3) * (w + 30), py = y + 110 + Math.floor(i / 3) * 92;
+    box(x, py, w, 70, 35, '#E2F2F3');
+    text(m, x + w / 2, py + 37, 30, '#0F5E6B', 'center', 700, w - 20);
+  });
+
+  y += monthsH + 30;
+  const late = ur.arrears > 0;
+  [['المسدد في 2026', fmt(ur.paid2026), '#0F6E7C'], ['المتأخرات', fmt(ur.arrears), late ? '#DC2626' : '#16A34A'], ['مرحل 2027', fmt(ur.rollover2027), '#D97706']].forEach(([l, v, col], i) => {
+    const w = 306, x = W - 50 - w - i * (w + 31);
+    box(x, y, w, 170, 32, '#fff');
+    box(x + w / 2 - 40, y, 80, 8, 4, col);
+    text(l, x + w / 2, y + 60, 28, '#64808A', 'center');
+    text(v, x + w / 2, y + 118, 42, col, 'center', 800, w - 24);
+  });
+  y += 200;
+  if (r.notes) { text('ملاحظات: ' + r.notes, W - 70, y + 35, 30, '#64808A', 'right', 400, W - 140); y += notesH; }
+
+  box(W / 2 - 230, y + 10, 460, 74, 37, late ? '#FEF3C7' : '#DCFCE7');
+  text(late ? '✓ تم الاستلام — يوجد متبقي' : '✓ مسدد حتى تاريخه', W / 2, y + 49, 32, late ? '#B45309' : '#15803D', 'center', 700, 430);
+  text('توقيع أمين الصندوق', W - 80, y + 150, 28, '#8AA0A8');
+  text('توقيع الساكن', 80, y + 150, 28, '#8AA0A8', 'left');
+  g.fillStyle = '#B7C9CD'; g.fillRect(W - 380, y + 210, 300, 2); g.fillRect(80, y + 210, 300, 2);
+  text('© جميع الحقوق محفوظة — أنس أحمد رزق — 01001316485', W / 2, y + 275, 26, '#8AA0A8', 'center', 700, W - 100);
+  return c;
+}
+
+function shareReceiptImage(i) {
+  const r = state.receipts[i];
+  if (!r) return showToast('لا يوجد إيصال للمشاركة');
+  const u = getUnit(r.apt);
+  const bytes = atob(drawReceipt(r).toDataURL('image/png').split(',')[1]);
+  const arr = new Uint8Array(bytes.length);
+  for (let k = 0; k < bytes.length; k++) arr[k] = bytes.charCodeAt(k);
+  const file = new File([arr], 'receipt-' + String(r.no).replace(/[^0-9A-Za-z-]/g, '') + '.png', { type: 'image/png' });
+  const phone = normalizeEgyptPhone(u.phone);
+  if (phone && navigator.clipboard) navigator.clipboard.writeText('+' + phone).catch(() => {});
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    showToast(phone ? 'اختار واتساب — رقم الساكن اتنسخ' : 'اختار واتساب — الساكن ملوش رقم مسجل');
+    navigator.share({ files: [file] }).catch(() => {});
+  } else {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(file); a.download = file.name; a.click();
+    showToast('تم تنزيل صورة الوصل — ارفقها في الواتساب');
+  }
+}
+
+const logoImg = new Image();
+function updateBranding() {
+  const name = state.buildingName || 'اتحاد ملاك العمارة';
+  const sub = state.subtitle || 'مرحباً Anas · عقار ٦٢٠';
+  document.getElementById('brandName').textContent = name;
+  document.getElementById('brandSub').textContent = sub;
+  document.getElementById('setName').value = name;
+  document.getElementById('setSub').value = sub;
+  document.title = name;
+  const box = document.getElementById('brandLogo');
+  const logo = String(state.logo || '');
+  if (logo.startsWith('data:image/')) {
+    if (logoImg.src !== logo) logoImg.src = logo;
+    box.innerHTML = '';
+    const im = document.createElement('img'); im.src = logo; im.alt = 'اللوجو';
+    box.appendChild(im);
+  } else {
+    logoImg.removeAttribute('src');
+    box.textContent = '🏢';
+  }
+}
+function saveBrand(key, val) {
+  const v = String(val || '').replace(/[<>"]/g, '').trim();
+  if (v) state[key] = v; else delete state[key];
+  if (key === 'buildingName' && !v) state.buildingName = 'اتحاد ملاك العمارة';
+  saveState(); renderAll(); showToast('تم الحفظ ✅');
+}
+function pickLogo(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas'); c.width = c.height = 256;
+    const side = Math.min(img.width, img.height);
+    c.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 256, 256);
+    const old = state.logo;
+    state.logo = c.toDataURL('image/png');
+    if (!saveState()) state.logo = old;
+    URL.revokeObjectURL(img.src);
+    e.target.value = '';
+    renderAll(); showToast('تم تغيير اللوجو ✅');
+  };
+  img.onerror = () => showToast('الملف ده مش صورة');
+  img.src = URL.createObjectURL(file);
+}
+function removeLogo() { delete state.logo; saveState(); renderAll(); }
+
+function sendReceiptDirect(i) {
+  const r = state.receipts[i];
+  if (!r) return showToast('لا يوجد إيصال');
+  const phone = normalizeEgyptPhone(getUnit(r.apt).phone);
+  if (!phone) return showToast('شقة ' + r.apt + ' ملهاش رقم مسجل');
+  window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(getCurrentReceiptShareText(i)), '_blank');
+}
+
+function getCurrentReceiptShareText(at) {
+  const idx = Number(at ?? document.getElementById('pickReceipt').value ?? 0);
   const r = state.receipts[idx];
   if (!r) return '';
   const u = getUnit(r.apt);
@@ -988,7 +1185,7 @@ function renderReceiptCard() {
         <div class="r-row"><span>رقم الوصل</span><strong>${r.no}</strong></div>
         <div class="r-row"><span>التاريخ</span><strong>${r.date}</strong></div>
         <div class="r-row"><span>رقم الشقة / الدور</span><strong>${u.apt} (الدور ${u.floor})</strong></div>
-        <div class="r-row"><span>اسم المالك / الساكن</span><strong>${u.name}</strong></div>
+        <div class="r-row"><span>اسم المالك / الساكن</span><strong>${u.name} ${waBtnFor(idx)}</strong></div>
         <div class="r-row"><span>الشهرية المعتمدة</span><strong>${fmt(u.fee)}</strong></div>
         <div class="r-row"><span>طريقة الدفع</span><strong>${r.method}</strong></div>
         <div class="r-row"><span>المبلغ المدفوع</span><strong>${fmt(r.amount)}</strong></div>
@@ -1065,7 +1262,7 @@ function normalizeEgyptPhone(phone) {
   let d = String(phone || '').replace(/[^0-9]/g, '');
   if (!d) return '';
   if (d.startsWith('00')) d = d.slice(2);
-  if (d.startsWith('01') && d.length === 11) d = '20' + d;
+  if (d.startsWith('01') && d.length === 11) d = '2' + d;
   else if (d.startsWith('1') && d.length === 10) d = '20' + d;
   return d;
 }
@@ -1081,7 +1278,7 @@ function buildResidentMessage(apt) {
 
 
 function getTodayKey() {
-  return new Date().toISOString().slice(0, 10);
+  return localDay();
 }
 function ensureLastReminded() {
   if (!state.lastReminded || typeof state.lastReminded !== 'object') state.lastReminded = {};
@@ -1413,7 +1610,7 @@ function renderUnitDetail() {
           <select onchange="updateUnitStatus('${u.apt}', this.value)">
             <option value="مسكونة" ${u.status === 'مسكونة' ? 'selected' : ''}>مسكونة</option>
             <option value="مغلقة" ${u.status === 'مغلقة' ? 'selected' : ''}>مغلقة</option>
-            <option value="معفاة" ${u.fee === 0 ? 'selected' : ''}>معفاة</option>
+            <option value="معفاة" ${u.status === 'معفاة' ? 'selected' : ''}>معفاة</option>
           </select>
         </label>
       </div>
@@ -1526,13 +1723,14 @@ function renderUnitsTable() {
         <td><select style="padding:6px;" onchange="updateUnitStatus('${u.apt}', this.value)">
           <option value="مسكونة" ${u.status === 'مسكونة' ? 'selected' : ''}>مسكونة</option>
           <option value="مغلقة" ${u.status === 'مغلقة' ? 'selected' : ''}>مغلقة</option>
-          <option value="معفاة" ${u.fee === 0 ? 'selected' : ''}>معفاة</option>
+          <option value="معفاة" ${u.status === 'معفاة' ? 'selected' : ''}>معفاة</option>
         </select></td>
       </tr>`;
     }).join('');
 }
 
 function renderAll() {
+  updateBranding();
   renderUnitsCards();
   updateOverdueBanner();
   renderServicesTable();
@@ -1546,10 +1744,10 @@ function renderAll() {
   const periodIn = sumIn(state.receipts), periodOut = sumIn(state.expenses);
 
   document.getElementById('kpiGrid').innerHTML = `
-    <div class="kpi success"><div class="icon-3d ic-green">🪙</div><div class="kpi-meta"><div class="label">الإيرادات</div><div class="val">${Number(periodIn).toLocaleString('ar-EG')}</div><div class="unit">جنيه</div></div></div>
-    <div class="kpi danger"><div class="icon-3d ic-red">📕</div><div class="kpi-meta"><div class="label">المصروفات</div><div class="val">${Number(periodOut).toLocaleString('ar-EG')}</div><div class="unit">جنيه</div></div></div>
+    <div class="kpi success"><div class="icon-3d ic-green"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7L7 17M15 17H7V9"/></svg></div><div class="kpi-meta"><div class="label">الإيرادات</div><div class="val">${Number(periodIn).toLocaleString('ar-EG')}</div><div class="unit">جنيه</div></div></div>
+    <div class="kpi danger"><div class="icon-3d ic-red"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></div><div class="kpi-meta"><div class="label">المصروفات</div><div class="val">${Number(periodOut).toLocaleString('ar-EG')}</div><div class="unit">جنيه</div></div></div>
     <div class="kpi warn"><div class="kpi-meta"><div class="label">رصيد الصندوق الحالي (من البداية)</div><div class="val">${Number(s.balance||0).toLocaleString('ar-EG')}</div><div class="unit">جنيه</div></div></div>
-    <div class="kpi amber"><div class="icon-3d ic-amber">⏰</div><div class="kpi-meta"><div class="label">المتأخرات</div><div class="val">${s.arrearsUnits} شقة</div><div class="unit">${Number(s.totalArrears||0).toLocaleString('ar-EG')} جنيه</div></div></div>
+    <div class="kpi amber"><div class="icon-3d ic-amber"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg></div><div class="kpi-meta"><div class="label">المتأخرات</div><div class="val">${s.arrearsUnits} شقة</div><div class="unit">${Number(s.totalArrears||0).toLocaleString('ar-EG')} جنيه</div></div></div>
   `;
 
   const late = s.rows.filter(r => r.fee > 0 && r.arrears > 0).sort((a, b) => b.arrears - a.arrears);
@@ -1562,9 +1760,9 @@ function renderAll() {
 
   document.getElementById('recentReceiptsTable').innerHTML = state.receipts.length
     ? `<tr><th>رقم الوصل</th><th>التاريخ</th><th>الشقة</th><th>الساكن</th><th>المبلغ</th><th>الشهور المغطاة</th></tr>` +
-      state.receipts.slice(0, 8).map(r => {
+      state.receipts.slice(0, 8).map((r, i) => {
         const u = getUnit(r.apt);
-        return `<tr><td>${r.no}</td><td>${r.date}</td><td>${r.apt}</td><td>${u.name}</td><td><b>${fmt(r.amount)}</b></td><td>${(r.monthsList || []).join('، ') || '-'}</td></tr>`;
+        return `<tr><td>${r.no}</td><td>${r.date}</td><td>${r.apt}</td><td>${waBtnFor(i)} ${u.name}</td><td><b>${fmt(r.amount)}</b></td><td>${(r.monthsList || []).join('، ') || '-'}</td></tr>`;
       }).join('')
     : `<tr><td style="padding:18px;color:var(--muted);">لا توجد وصولات توريد مسجلة حالياً — الرصيد 0 ج.م</td></tr>`;
 
@@ -1572,7 +1770,7 @@ function renderAll() {
     ? `<tr><th>رقم الوصل</th><th>التاريخ</th><th>الشقة</th><th>الساكن</th><th>الشهرية</th><th>المبلغ</th><th>الشهور المغطاة</th><th>الطريقة</th><th>ملاحظات</th><th>صورة</th><th>حذف</th></tr>` +
       state.receipts.map((r, i) => {
         const u = getUnit(r.apt);
-        return `<tr><td>${r.no}</td><td>${r.date}</td><td>${r.apt}</td><td>${u.name}</td><td>${u.fee}</td><td><b>${fmt(r.amount)}</b></td><td>${(r.monthsList || []).join('، ') || '-'}</td><td>${r.method}</td><td>${r.notes || '-'}</td><td>${r.photo ? '<img src="' + r.photo + '" style="width:44px;height:44px;object-fit:cover;border-radius:8px;" />' : '-'}</td>
+        return `<tr><td>${r.no}</td><td>${r.date}</td><td>${r.apt}</td><td>${waBtnFor(i)} ${u.name}</td><td>${u.fee}</td><td><b>${fmt(r.amount)}</b></td><td>${(r.monthsList || []).join('، ') || '-'}</td><td>${r.method}</td><td>${r.notes || '-'}</td><td>${r.photo ? '<img src="' + r.photo + '" style="width:44px;height:44px;object-fit:cover;border-radius:8px;" />' : '-'}</td>
         <td><button class="btn btn-danger" onclick="deleteReceipt(${i})">حذف</button></td></tr>`;
       }).join('')
     : `<tr><td style="padding:18px;color:var(--muted);">لا توجد وصولات بعد</td></tr>`;
