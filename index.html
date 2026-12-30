@@ -289,6 +289,13 @@
 .copy{text-align:center;margin:18px 0 6px;padding:14px;border-top:1px solid #d5e3e6;color:#64808A;font-size:.8rem;line-height:1.9}
 .copy strong{display:block;color:#0F5E6B;font-size:1rem}
 .copy-links{display:flex;justify-content:center;gap:10px}.copy-links a{color:#0F5E6B;text-decoration:none;font-weight:700;background:#E2F2F3;border-radius:999px;padding:2px 14px}
+.ticker{display:flex;align-items:center;gap:8px;margin-top:8px;background:#fff;color:#134e5a;border-radius:14px;padding:8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.12);font-weight:700;font-size:14px}
+.ticker-view{flex:1;overflow:hidden;direction:rtl;min-width:0}
+.ticker-track{display:flex;width:max-content;animation:tickerMove 30s linear infinite}
+.ticker:active .ticker-track{animation-play-state:paused}
+.ticker-copy{display:flex;white-space:nowrap}
+.ticker-item{padding-inline-end:36px}
+@keyframes tickerMove{from{transform:translateX(0)}to{transform:translateX(50%)}}
 </style>
 <style>
 #splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:linear-gradient(20deg,#101733,#0a7560);transition:opacity .4s}
@@ -313,6 +320,7 @@
 
 <div class="date-bar no-print">
   <div class="date-card" id="todayCard"></div>
+  <div class="ticker" id="ticker"><span class="ticker-tag">📢</span><div class="ticker-view" id="tickerView"><div class="ticker-track" id="tickerTrack"><div class="ticker-copy"></div><div class="ticker-copy"></div></div></div></div>
 </div>
 
 <div class="seg-wrap no-print">
@@ -350,7 +358,7 @@
       <div>© 2026 جميع الحقوق محفوظة</div>
       <strong>أنس أحمد رزق</strong>
       <div class="copy-links"><a href="tel:01001316485">📞 01001316485</a><a href="https://wa.me/201001316485" target="_blank" rel="noopener">💬 واتساب</a></div>
-      <small>الإصدار 5.8</small>
+      <small>الإصدار 6.0</small>
     </footer>
   </section>
 
@@ -507,6 +515,10 @@
         <label class="fld">صورة اللوجو<input type="file" accept="image/*" onchange="pickLogo(event)" /></label>
         <button type="button" class="btn btn-outline" onclick="removeLogo()">إرجاع اللوجو الأصلي</button>
       </div>
+    </div>
+    <div class="card">
+      <h2>📢 شريط الإعلانات</h2>
+      <label class="fld">إعلاناتك (كل سطر إعلان)<textarea id="tickerText" rows="3" style="width:100%;font:inherit;padding:10px;border-radius:12px;border:1px solid #cbd5e1;" placeholder="مثال: صيانة الأسانسير يوم الخميس" oninput="saveTickerText(this.value)"></textarea></label>
     </div><div class="quick-grid">
   <button class="q-tile" onclick="goTab('expenses')"><span class="icon-3d ic-blue">📕</span><span>المصروفات</span></button>
   <button class="q-tile" onclick="goTab('collection2026')"><span class="icon-3d ic-blue">📊</span><span>تقرير 2026</span></button>
@@ -522,7 +534,7 @@
       <div>© 2026 جميع الحقوق محفوظة</div>
       <strong>أنس أحمد رزق</strong>
       <div class="copy-links"><a href="tel:01001316485">📞 01001316485</a><a href="https://wa.me/201001316485" target="_blank" rel="noopener">💬 واتساب</a></div>
-      <small>الإصدار 5.8</small>
+      <small>الإصدار 6.0</small>
     </footer>
 </section>
 
@@ -602,7 +614,7 @@ function printSection(id) {
 }
 
 function fmt(n) {
-  return Number(n || 0).toLocaleString('ar-EG') + ' ج.م';
+  return Number(n || 0).toLocaleString('ar-EG').replace(/\u066C/g, ',') + ' ج.م';
 }
 
 
@@ -1736,7 +1748,39 @@ function renderUnitsTable() {
     }).join('');
 }
 
+const TICKER_KEY = 'building_manager_ticker_v1';
+function getTickerText() { try { return localStorage.getItem(TICKER_KEY) || ''; } catch (e) { return ''; } }
+function saveTickerText(v) { try { localStorage.setItem(TICKER_KEY, v); } catch (e) {} renderTicker(); }
+let tickerLast = '';
+function renderTicker() {
+  const view = document.getElementById('tickerView'), track = document.getElementById('tickerTrack');
+  if (!view || !view.clientWidth) return;
+  const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const now = new Date(), s = getSummary();
+  const month = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+  const sum = list => list.filter(x => String(x.date || '').startsWith(month)).reduce((a, x) => a + Number(x.amount || 0), 0);
+  const items = getTickerText().split('\n').map(t => t.trim()).filter(Boolean).map(t => '📣 ' + t);
+  items.push(
+    '🕒 الساعة ' + now.toLocaleTimeString('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit' }),
+    '📅 ' + now.toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }),
+    s.arrearsUnits ? '⚠️ المتأخرات: ' + s.arrearsUnits + ' شقة بإجمالي ' + fmt(s.totalArrears) : '🎉 كل الشقق مسددة',
+    '💰 رصيد الصندوق: ' + fmt(s.balance),
+    '📥 تحصيل الشهر: ' + fmt(sum(state.receipts)),
+    '📤 مصروفات الشهر: ' + fmt(sum(state.expenses)),
+    '🗓️ آخر يوم للسداد: ' + getDueDay() + ' في الشهر');
+  const html = items.map(t => '<span class="ticker-item">' + esc(t) + '</span>').join('');
+  const key = html + view.clientWidth;
+  if (key === tickerLast) return;
+  tickerLast = key;
+  [...track.children].forEach(c => { c.style.minWidth = view.clientWidth + 'px'; c.innerHTML = html; });
+  track.style.animationDuration = Math.round(track.firstElementChild.offsetWidth / 45) + 's';
+  const box = document.getElementById('tickerText');
+  if (box && document.activeElement !== box) box.value = getTickerText();
+}
+setInterval(renderTicker, 5000);
+
 function renderAll() {
+  setTimeout(renderTicker, 0);
   updateBranding();
   renderUnitsCards();
   updateOverdueBanner();
@@ -1751,10 +1795,10 @@ function renderAll() {
   const periodIn = sumIn(state.receipts), periodOut = sumIn(state.expenses);
 
   document.getElementById('kpiGrid').innerHTML = `
-    <div class="kpi success"><div class="icon-3d ic-green"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7L7 17M15 17H7V9"/></svg></div><div class="kpi-meta"><div class="label">الإيرادات</div><div class="val">${Number(periodIn).toLocaleString('ar-EG')}</div><div class="unit">جنيه</div></div></div>
-    <div class="kpi danger"><div class="icon-3d ic-red"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></div><div class="kpi-meta"><div class="label">المصروفات</div><div class="val">${Number(periodOut).toLocaleString('ar-EG')}</div><div class="unit">جنيه</div></div></div>
-    <div class="kpi warn"><div class="kpi-meta"><div class="label">رصيد الصندوق الحالي (من البداية)</div><div class="val">${Number(s.balance||0).toLocaleString('ar-EG')}</div><div class="unit">جنيه</div></div></div>
-    <div class="kpi amber"><div class="icon-3d ic-amber"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg></div><div class="kpi-meta"><div class="label">المتأخرات</div><div class="val">${s.arrearsUnits} شقة</div><div class="unit">${Number(s.totalArrears||0).toLocaleString('ar-EG')} جنيه</div></div></div>
+    <div class="kpi success"><div class="icon-3d ic-green"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7L7 17M15 17H7V9"/></svg></div><div class="kpi-meta"><div class="label">الإيرادات</div><div class="val">${Number(periodIn).toLocaleString('ar-EG').replace(/\u066C/g, ',')}</div><div class="unit">جنيه</div></div></div>
+    <div class="kpi danger"><div class="icon-3d ic-red"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></div><div class="kpi-meta"><div class="label">المصروفات</div><div class="val">${Number(periodOut).toLocaleString('ar-EG').replace(/\u066C/g, ',')}</div><div class="unit">جنيه</div></div></div>
+    <div class="kpi warn"><div class="kpi-meta"><div class="label">رصيد الصندوق الحالي (من البداية)</div><div class="val">${Number(s.balance||0).toLocaleString('ar-EG').replace(/\u066C/g, ',')}</div><div class="unit">جنيه</div></div></div>
+    <div class="kpi amber"><div class="icon-3d ic-amber"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg></div><div class="kpi-meta"><div class="label">المتأخرات</div><div class="val">${s.arrearsUnits} شقة</div><div class="unit">${Number(s.totalArrears||0).toLocaleString('ar-EG').replace(/\u066C/g, ',')} جنيه</div></div></div>
   `;
 
   const late = s.rows.filter(r => r.fee > 0 && r.arrears > 0).sort((a, b) => b.arrears - a.arrears);
